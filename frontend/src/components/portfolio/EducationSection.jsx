@@ -86,9 +86,11 @@ export default function EducationSection({ education, certifications }) {
             <div ref={certsRef} className="pf-certs-grid">
               {certifications.map((cert, i) => (
                 <div key={i} className="pf-cert-card">
-                  <p className="pf-cert-title">{cert.title}</p>
-                  <p className="pf-cert-issuer">{cert.issuer} · {cert.issued}</p>
-                  <span className="pf-cert-grade">{cert.grade}</span>
+                  <div className="pf-cert-card-inner">
+                    <p className="pf-cert-title">{cert.title}</p>
+                    <p className="pf-cert-issuer">{cert.issuer} · {cert.issued}</p>
+                    <span className="pf-cert-grade">{cert.grade}</span>
+                  </div>
                 </div>
               ))}
             </div>
