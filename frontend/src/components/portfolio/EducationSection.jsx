@@ -6,27 +6,29 @@ import { splitWords, revealChars } from "../../lib/splitText";
 gsap.registerPlugin(ScrollTrigger);
 
 export default function EducationSection({ education, certifications }) {
+  const cmdRef   = useRef(null);
   const titleRef = useRef(null);
-  const listRef = useRef(null);
+  const listRef  = useRef(null);
   const certsRef = useRef(null);
 
   useEffect(() => {
     const chars = splitWords(titleRef.current);
     ScrollTrigger.create({
       trigger: titleRef.current,
-      start: "top 80%",
+      start: "top 82%",
       onEnter: () => {
-        revealChars(chars, { duration: 1.0, stagger: 0.022 });
+        gsap.to(cmdRef.current, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
+        revealChars(chars, { duration: 0.9, stagger: 0.02, delay: 0.1 });
         gsap.to(listRef.current.children, {
-          opacity: 1, y: 0, duration: 0.7, stagger: 0.1, ease: "power3.out", delay: 0.3,
+          opacity: 1, y: 0, duration: 0.6, stagger: 0.1, ease: "power3.out", delay: 0.3,
         });
       },
       once: true,
     });
     if (certsRef.current) {
       gsap.to(certsRef.current.children, {
-        opacity: 1, y: 0, duration: 0.6, stagger: 0.08, ease: "power3.out",
-        scrollTrigger: { trigger: certsRef.current, start: "top 80%", once: true },
+        opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power3.out",
+        scrollTrigger: { trigger: certsRef.current, start: "top 84%", once: true },
       });
     }
   }, []);
@@ -34,11 +36,22 @@ export default function EducationSection({ education, certifications }) {
   return (
     <section id="education">
       <div className="pf-section">
-        <p className="pf-section-num">05 — Education</p>
-        <h2 className="pf-section-title" ref={titleRef}>Background<span className="accent-dot">.</span></h2>
+        <div className="pf-section-cmd" ref={cmdRef}>
+          <span className="t-user">gaurav</span>
+          <span className="t-at">@</span>
+          <span className="t-host">iitm</span>
+          <span className="t-sep">:</span>
+          <span className="t-path">~</span>
+          <span className="t-dollar"> $ </span>
+          <span className="t-cmd">cat education.md</span>
+        </div>
+        <h2 className="pf-section-title" ref={titleRef}>
+          Background<span className="accent-dot">.</span>
+        </h2>
+
         <div ref={listRef} className="pf-timeline">
           {education.map((edu, i) => (
-            <div key={i} className="pf-timeline-item" style={{ opacity: 0, transform: "translateY(24px)" }}>
+            <div key={i} className="pf-timeline-item">
               <span className="pf-timeline-year">{edu.period}</span>
               <div>
                 <h3 className="pf-timeline-title">{edu.degree}</h3>
@@ -47,7 +60,9 @@ export default function EducationSection({ education, certifications }) {
                 </p>
                 {edu.coursework && (
                   <div className="pf-timeline-tags">
-                    {edu.coursework.map(c => <span key={c} className="pf-timeline-tag">{c}</span>)}
+                    {edu.coursework.map(c => (
+                      <span key={c} className="pf-timeline-tag">{c}</span>
+                    ))}
                   </div>
                 )}
               </div>
@@ -57,10 +72,23 @@ export default function EducationSection({ education, certifications }) {
 
         {certifications?.length > 0 && (
           <>
-            <p className="pf-section-num" style={{ marginTop: 80 }}>Certifications</p>
+            <div
+              style={{
+                marginTop: 72, marginBottom: 16,
+                fontSize: 12, color: "var(--t-comment)",
+              }}
+            >
+              <span className="t-user">gaurav</span>
+              <span className="t-at">@</span>
+              <span className="t-host">iitm</span>
+              <span className="t-sep">:</span>
+              <span className="t-path">~</span>
+              <span className="t-dollar"> $ </span>
+              <span className="t-cmd">ls ~/certifications/</span>
+            </div>
             <div ref={certsRef} className="pf-certs-grid">
               {certifications.map((cert, i) => (
-                <div key={i} className="pf-cert-card" style={{ opacity: 0, transform: "translateY(20px)" }}>
+                <div key={i} className="pf-cert-card">
                   <p className="pf-cert-title">{cert.title}</p>
                   <p className="pf-cert-issuer">{cert.issuer} · {cert.issued}</p>
                   <span className="pf-cert-grade">{cert.grade}</span>

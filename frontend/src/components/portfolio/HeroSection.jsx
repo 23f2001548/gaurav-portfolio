@@ -1,150 +1,117 @@
+import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
 import HeroScene from "./HeroScene";
 
-// Card gradient themes
-const GRADIENTS = [
-  "linear-gradient(135deg, #1a0a2e 0%, #0d1f2d 100%)",
-  "linear-gradient(135deg, #0d1f2d 0%, #0a2a1a 100%)",
-  "linear-gradient(135deg, #2a0d1a 0%, #1a1a0d 100%)",
-  "linear-gradient(135deg, #0d0d2a 0%, #1a0d2a 100%)",
-];
-
-function getInitials(name = "") {
-  return name
-    .split(" ")
-    .map((w) => w[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-}
-
-function getUniqueTags(projects = []) {
-  const seen = new Set();
-  const tags = [];
-  for (const p of projects) {
-    for (const t of p.tech_stack ?? []) {
-      if (!seen.has(t)) { seen.add(t); tags.push(t); }
-    }
-  }
-  return tags;
-}
-
-// skills may be an array OR an object of { category: string[] }
-function flattenSkills(skills) {
-  if (!skills) return [];
-  if (Array.isArray(skills)) return skills;
-  return Object.values(skills).flat();
+function Prompt({ path, cmd }) {
+  return (
+    <span>
+      <span className="t-user">gaurav</span>
+      <span className="t-at">@</span>
+      <span className="t-host">iitm</span>
+      <span className="t-sep">:</span>
+      <span className="t-path">{path}</span>
+      <span className="t-dollar"> $ </span>
+      {cmd && <span className="t-cmd">{cmd}</span>}
+    </span>
+  );
 }
 
 export default function HeroSection({ profile, onChat, mouse }) {
-  const initials   = getInitials(profile.name);
-  const uniqueTags = getUniqueTags(profile.projects);
-  const counter    = `0${Math.min(profile.projects?.length ?? 0, 9)}`;
-  const flatSkills = flattenSkills(profile.skills);
+  const nameRef   = useRef(null);
+  const jsonRef   = useRef(null);
+  const skillsRef = useRef(null);
 
   function onMouseMove(e) {
     if (mouse?.current) {
-      mouse.current.x = (e.clientX / window.innerWidth)  * 2 - 1;
+      mouse.current.x =  (e.clientX / window.innerWidth)  * 2 - 1;
       mouse.current.y = -(e.clientY / window.innerHeight) * 2 + 1;
     }
   }
 
+  useEffect(() => {
+    const chars = nameRef.current.querySelectorAll(".char");
+    // typewriter: each char appears instantly, staggered — fires after intro
+    gsap.to(chars,         { opacity: 1, stagger: 0.055, duration: 0.01, delay: 2.8 });
+    gsap.to(jsonRef.current,   { opacity: 1, duration: 0.5, delay: 3.5 });
+    gsap.to(skillsRef.current, { opacity: 1, duration: 0.5, delay: 3.9 });
+  }, []);
+
+  const flatSkills =
+    typeof profile.skills === "object" && !Array.isArray(profile.skills)
+      ? Object.values(profile.skills).flat()
+      : (profile.skills ?? []);
+
+  const cgpa = profile.education?.[0]?.cgpa ?? "7.5";
+
   return (
-    <section id="home" className="pf-hero axon-hero" onMouseMove={onMouseMove}>
+    <section id="home" className="pf-hero" onMouseMove={onMouseMove}>
       <HeroScene mouse={mouse} />
 
-      {/* AXON UI overlay */}
-      <div className="axon-ui">
-
-        {/* Brand — top left */}
-        <div className="axon-brand">
-          <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="20" cy="20" r="18.5" stroke="white" strokeWidth="1.6" />
-            <polygon
-              points="20,8 21.8,17.2 28.3,11.7 22.8,18.2 32,20 22.8,21.8 28.3,28.3 21.8,22.8 20,32 18.2,22.8 11.7,28.3 17.2,21.8 8,20 17.2,18.2 11.7,11.7 18.2,17.2"
-              fill="white"
-            />
-          </svg>
-          <div>
-            <div className="axon-brand-name">{initials}</div>
-            <div className="axon-brand-sub">Portfolio</div>
+      <div className="pf-hero-left">
+        <div className="term-window pf-hero-terminal">
+          <div className="term-titlebar">
+            <span className="term-dot term-dot--r" />
+            <span className="term-dot term-dot--y" />
+            <span className="term-dot term-dot--g" />
+            <span className="term-title-text">gaurav@iitm: ~</span>
           </div>
-        </div>
 
-        {/* Counter — top right */}
-        <div className="axon-counter">{counter}</div>
+          <div className="term-body">
+            {/* whoami */}
+            <div><Prompt path="~" cmd="whoami" /></div>
+            <div className="pf-hero-name" ref={nameRef} aria-label={profile.name}>
+              {profile.name.split("").map((c, i) => (
+                <span key={i} className="char">{c === " " ? " " : c}</span>
+              ))}
+            </div>
 
-        {/* Tags */}
-        <div className="axon-tags">
-          <span className="axon-chip axon-chip--active">All</span>
-          {uniqueTags.slice(0, 7).map((tag) => (
-            <span key={tag} className="axon-chip">{tag}</span>
-          ))}
-        </div>
+            {/* cat profile.json */}
+            <div style={{ marginTop: 14 }}>
+              <Prompt path="~" cmd="cat profile.json" />
+            </div>
+            <div ref={jsonRef} style={{ opacity: 0 }} className="pf-hero-json">
+              <div className="t-muted">{"{"}</div>
+              <div className="pf-hero-json-row">
+                <span className="t-key">"role"</span>
+                <span className="t-muted">: </span>
+                <span className="t-str">"Data Science &amp; ML"</span>
+                <span className="t-muted">,</span>
+              </div>
+              <div className="pf-hero-json-row">
+                <span className="t-key">"institution"</span>
+                <span className="t-muted">: </span>
+                <span className="t-str">"IIT Madras"</span>
+                <span className="t-muted">,</span>
+              </div>
+              <div className="pf-hero-json-row">
+                <span className="t-key">"cgpa"</span>
+                <span className="t-muted">: </span>
+                <span className="t-num">{cgpa}</span>
+                <span className="t-muted">,</span>
+              </div>
+              <div className="pf-hero-json-row">
+                <span className="t-key">"status"</span>
+                <span className="t-muted">: </span>
+                <span className="t-green">"Available"</span>
+              </div>
+              <div className="t-muted">{"}"}</div>
+            </div>
 
-        {/* Card list — left column */}
-        <div className="axon-list">
-          {(profile.projects ?? []).slice(0, 4).map((p, i) => (
-            <div className="axon-card" key={i}>
-              <div
-                className="axon-thumb"
-                style={{ background: GRADIENTS[i % GRADIENTS.length] }}
-              />
-              <div className="axon-meta">
-                <div>
-                  <div>{p.name}</div>
-                  <div className="axon-muted">
-                    {(p.tech_stack ?? p.highlights ?? []).slice(0, 2).join(" / ")}
-                  </div>
-                </div>
-                <div className="axon-muted" style={{ textAlign: "right" }}>
-                  <div>0{i + 1}</div>
-                  <div>Project</div>
-                </div>
+            {/* ls skills */}
+            <div ref={skillsRef} style={{ opacity: 0, marginTop: 14 }}>
+              <div><Prompt path="~" cmd="ls ~/skills | head -8" /></div>
+              <div style={{ color: "var(--t-muted)", marginTop: 2, lineHeight: 1.7 }}>
+                {flatSkills.slice(0, 8).join("  ")}
               </div>
             </div>
-          ))}
-        </div>
 
-        {/* Text / bio column — right */}
-        <div className="axon-about">
-          <div className="axon-block">
-            <h2 className="axon-heading">[info]</h2>
-            <p>{profile.bio || profile.headline}</p>
-          </div>
-
-          <div className="axon-block">
-            <h2 className="axon-heading">[stack]</h2>
-            <ul>
-              {flatSkills.slice(0, 6).map((s) => (
-                <li key={s}>• {s}</li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="axon-block">
-            <h2 className="axon-heading">[connect]</h2>
-            {profile.links?.github && (
-              <a href={profile.links.github} className="axon-link" target="_blank" rel="noreferrer">
-                Github →
-              </a>
-            )}
-            {profile.links?.linkedin && (
-              <a href={profile.links.linkedin} className="axon-link" target="_blank" rel="noreferrer">
-                LinkedIn →
-              </a>
-            )}
-            {profile.links?.email && (
-              <a href={`mailto:${profile.links.email}`} className="axon-link">
-                Mail →
-              </a>
-            )}
-            <button className="axon-link" onClick={onChat}>
-              Chat with AI →
-            </button>
+            {/* prompt + cursor */}
+            <div style={{ marginTop: 14 }}>
+              <Prompt path="~" cmd="" />
+              <span className="t-cursor" />
+            </div>
           </div>
         </div>
-
       </div>
     </section>
   );
