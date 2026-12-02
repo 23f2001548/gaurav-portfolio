@@ -8,7 +8,22 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
-  // Absolute local path: test mode only, so it can never be inlined into a production build.
+  // Dev proxy: when VITE_API_URL is not set, API_BASE is "" so calls go to /api/*
+  // which Vite forwards to the deployed backend — bypasses the CORS restriction on localhost.
+  server: {
+    proxy: {
+      "/api": {
+        target: "https://chat-with-gaurav-api.onrender.com",
+        changeOrigin: true,
+        secure: true,
+      },
+      "/health": {
+        target: "https://chat-with-gaurav-api.onrender.com",
+        changeOrigin: true,
+        secure: true,
+      },
+    },
+  },
   define: mode === "test" ? { __REPO_ROOT__: JSON.stringify(REPO_ROOT) } : {},
   test: {
     environment: "jsdom",
