@@ -151,15 +151,12 @@ body::after {
 
 /* ─── Hero ─────────────────────────────────────────────────────────────── */
 .pf-hero {
-  position: relative; height: 100vh; overflow: hidden;
-  display: flex; align-items: center;
-  padding: 80px 60px 40px;
+  min-height: 100vh; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  padding: 100px 60px 60px;
 }
-.pf-hero-canvas { position: absolute; inset: 0; z-index: 0; }
-.pf-hero-left {
-  position: relative; z-index: 1; flex: 0 0 auto;
-}
-.pf-hero-terminal { min-width: 420px; max-width: 500px; }
+.pf-hero-left { flex: 0 0 auto; }
+.pf-hero-terminal { min-width: 460px; max-width: 540px; }
 .pf-hero-terminal .term-body { padding: 18px 20px; font-size: 13px; }
 
 .pf-hero-name {
@@ -455,7 +452,7 @@ body::after {
   .cursor-dot, .cursor-ring { display: none; }
   .pf-nav { padding: 10px 20px; }
   .pf-nav-links { display: none; }
-  .pf-hero { padding: 72px 20px 32px; }
+  .pf-hero { padding: 80px 20px 40px; justify-content: flex-start; }
   .pf-hero-terminal { min-width: unset; max-width: 100%; width: 100%; }
   .pf-section { padding: 72px 24px; }
   .pf-about-grid { grid-template-columns: 1fr; gap: 40px; }

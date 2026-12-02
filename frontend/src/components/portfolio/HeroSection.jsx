@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
-import HeroScene from "./HeroScene";
 
 function Prompt({ path, cmd }) {
   return (
@@ -21,17 +20,9 @@ export default function HeroSection({ profile, onChat, mouse }) {
   const jsonRef   = useRef(null);
   const skillsRef = useRef(null);
 
-  function onMouseMove(e) {
-    if (mouse?.current) {
-      mouse.current.x =  (e.clientX / window.innerWidth)  * 2 - 1;
-      mouse.current.y = -(e.clientY / window.innerHeight) * 2 + 1;
-    }
-  }
-
   useEffect(() => {
     const chars = nameRef.current.querySelectorAll(".char");
-    // typewriter: each char appears instantly, staggered — fires after intro
-    gsap.to(chars,         { opacity: 1, stagger: 0.055, duration: 0.01, delay: 2.8 });
+    gsap.to(chars,             { opacity: 1, stagger: 0.055, duration: 0.01, delay: 2.8 });
     gsap.to(jsonRef.current,   { opacity: 1, duration: 0.5, delay: 3.5 });
     gsap.to(skillsRef.current, { opacity: 1, duration: 0.5, delay: 3.9 });
   }, []);
@@ -44,9 +35,7 @@ export default function HeroSection({ profile, onChat, mouse }) {
   const cgpa = profile.education?.[0]?.cgpa ?? "7.5";
 
   return (
-    <section id="home" className="pf-hero" onMouseMove={onMouseMove}>
-      <HeroScene mouse={mouse} />
-
+    <section id="home" className="pf-hero">
       <div className="pf-hero-left">
         <div className="term-window pf-hero-terminal">
           <div className="term-titlebar">
@@ -57,7 +46,6 @@ export default function HeroSection({ profile, onChat, mouse }) {
           </div>
 
           <div className="term-body">
-            {/* whoami */}
             <div><Prompt path="~" cmd="whoami" /></div>
             <div className="pf-hero-name" ref={nameRef} aria-label={profile.name}>
               {profile.name.split("").map((c, i) => (
@@ -65,7 +53,6 @@ export default function HeroSection({ profile, onChat, mouse }) {
               ))}
             </div>
 
-            {/* cat profile.json */}
             <div style={{ marginTop: 14 }}>
               <Prompt path="~" cmd="cat profile.json" />
             </div>
@@ -97,7 +84,6 @@ export default function HeroSection({ profile, onChat, mouse }) {
               <div className="t-muted">{"}"}</div>
             </div>
 
-            {/* ls skills */}
             <div ref={skillsRef} style={{ opacity: 0, marginTop: 14 }}>
               <div><Prompt path="~" cmd="ls ~/skills | head -8" /></div>
               <div style={{ color: "var(--t-muted)", marginTop: 2, lineHeight: 1.7 }}>
@@ -105,7 +91,6 @@ export default function HeroSection({ profile, onChat, mouse }) {
               </div>
             </div>
 
-            {/* prompt + cursor */}
             <div style={{ marginTop: 14 }}>
               <Prompt path="~" cmd="" />
               <span className="t-cursor" />
