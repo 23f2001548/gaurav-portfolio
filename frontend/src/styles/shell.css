@@ -1,0 +1,156 @@
+/* App shell: header, sidebar rail, hero, notices. Tokens only. The gradient
+   appears once here, on the hero's "Start chatting" button (whitelisted). */
+
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.shell__header {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-3) var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+.shell__prefs { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3); }
+
+.shell__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+@media (min-width: 768px) {
+  .shell__body { flex-direction: row; }
+}
+
+.shell__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--gutter);
+  max-width: 56rem;
+}
+
+.shell__chat {
+  height: 36rem;
+  max-height: 80vh;
+  padding: var(--space-3);
+  background: var(--ink-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  box-shadow: inset 0 1px 0 var(--panel-highlight);
+}
+
+/* Toggles */
+.toggle-group { display: flex; flex-direction: column; gap: var(--space-1); max-width: 18rem; }
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  background: transparent;
+  color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+.toggle:hover { border-color: var(--haze); }
+.toggle__track {
+  position: relative;
+  width: 1.75rem;
+  height: 1rem;
+  border: 1px solid var(--haze);
+  border-radius: var(--radius-chip);
+}
+.toggle__track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--radius-round);
+  background: var(--haze);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+.toggle[aria-pressed="true"] { border-color: var(--paper); }
+.toggle[aria-pressed="true"] .toggle__track { border-color: var(--paper); }
+.toggle[aria-pressed="true"] .toggle__track::after { background: var(--paper); transform: translateX(0.75rem); }
+.toggle__hint { font-size: var(--text-xs); }
+
+/* Sidebar rail */
+.sidebar {
+  flex: none;
+  padding: var(--space-5) var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 768px) {
+  .sidebar { width: 15rem; border-bottom: 0; border-right: 1px solid var(--line); }
+}
+.sidebar__card { margin-bottom: var(--space-4); }
+.sidebar__name { margin: 0; font-weight: 600; font-size: var(--text-md); }
+.sidebar__line { margin: 0; }
+.sidebar__links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+
+/* Hero: left-aligned, restrained. */
+.hero { text-align: left; padding: var(--space-4) 0; }
+.hero__name { margin: 0 0 var(--space-2); font-size: var(--text-3xl); }
+.hero__headline { margin: 0 0 var(--space-3); font-size: var(--text-md); }
+.hero__line { margin: 0 0 var(--space-5); min-height: 1.6em; font-family: var(--font-mono); }
+.hero__type::after {
+  content: "";
+  display: inline-block;
+  width: 0.5ch;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--haze);
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+
+.hero__cta {
+  position: relative;
+  padding: var(--space-3) var(--space-6);
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: var(--accent-gradient);
+  color: var(--on-accent);
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 0 24px rgba(124, 92, 255, 0.35);
+}
+.hero__cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: cta-ring 2.4s var(--ease-standard) infinite;
+}
+@keyframes cta-ring {
+  from { box-shadow: 0 0 0 0 rgba(124, 92, 255, 0.55); }
+  to { box-shadow: 0 0 0 14px rgba(124, 92, 255, 0); }
+}
+:root[data-effects="reduced"] .hero__cta { box-shadow: none; }
+:root[data-effects="reduced"] .hero__cta::after,
+:root[data-effects="reduced"] .hero__type::after { animation: none; }
+
+/* Notices (cold start, profile error) */
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--ink-raised);
+}
+.notice--down, .notice[role="alert"] { border-color: var(--gap); }
+.notice__text { margin: 0; }

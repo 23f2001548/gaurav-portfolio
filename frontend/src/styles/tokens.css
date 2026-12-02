@@ -1,0 +1,115 @@
+/*
+ * Design tokens. Custom properties only: no element or class selectors, so
+ * any later task can import this without inheriting base styles.
+ * Values are fixed by docs/design/2026-12-02-visual-direction.md.
+ *
+ * Theme: dark is the identity and the default. A visitor whose OS prefers
+ * light gets light unless the page sets data-theme="dark"; setting
+ * data-theme="light" or "dark" on <html> always wins. A toggle only has to
+ * set that attribute.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Colour: surfaces and text */
+  --ink: #070a14;
+  --ink-raised: #0e1424;
+  --paper: #e8ecf6;
+  --haze: #8a97b8;
+  --line: rgba(232, 236, 246, 0.1);
+  --focus: #3be8f0;
+  --panel-highlight: rgba(232, 236, 246, 0.06); /* faint inner top highlight */
+
+  /* Colour: match semantics. Always paired with a text label. */
+  --verify: #38e8a0;
+  --gap: #ffb84d;
+
+  /* The single accent. Whitelist: orb, send button, user bubbles, composer
+     focus ring, verification pulse, fit-score ring. Nowhere else. */
+  /* Text on the gradient (user bubbles, send button). Theme-invariant: do not
+     override in the light blocks. Measured >= 4.55:1 across the whole
+     gradient (min at the violet stop), 13.16:1 on cyan, 6.49:1 on pink. */
+  --on-accent: #070a14;
+  --accent-gradient: linear-gradient(110deg, #3be8f0, #7c5cff 52%, #ff4fa3);
+
+  /* Overlay (grain and scanlines), at most 3% */
+  --overlay-opacity: 0.03;
+
+  /* Type */
+  --font-ui: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --text-xs: 0.8rem; /* 12.8px, 1.25 ratio on 16px */
+  --text-sm: 1rem;
+  --text-md: 1.25rem;
+  --text-lg: 1.5625rem;
+  --text-xl: 1.953rem;
+  --text-2xl: 2.441rem;
+  --text-3xl: 3.052rem;
+  --leading-body: 1.6;
+  --leading-tight: 1.2;
+  --measure: 68ch; /* chat message width cap */
+
+  /* Space, 4px base */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --gutter: 1rem; /* mobile gutter */
+
+  /* Radius, by role */
+  --radius-panel: 4px;
+  --radius-bubble: 14px;
+  --radius-bubble-tail: 4px; /* the speaker's corner */
+  --radius-chip: 999px;
+  --radius-round: 50%; /* the orb */
+
+  /* Motion */
+  --duration-fast: 120ms; /* hover, press, toggles */
+  --duration-base: 220ms; /* panels, tabs, bubbles */
+  --duration-slow: 480ms; /* the verification pulse, orb state changes */
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1); /* decelerate: things arriving */
+  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0); /* accelerate: things leaving */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1); /* state changes in place */
+
+  /* Stacking, lowest to highest */
+  --z-panel: 10;
+  --z-drawer: 40; /* rail drawer and bottom sheet */
+  --z-palette: 60; /* command palette */
+  --z-overlay: 9999; /* grain and scanlines, above everything */
+
+  /* Layout breakpoints, for reference in media queries (not usable inside
+     them): 768px and 1280px. */
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --ink: #f4f6fb;
+    --ink-raised: #ffffff;
+    --paper: #0b1020;
+    --haze: #4a5675;
+    --line: rgba(11, 16, 32, 0.12);
+    --focus: #005f8a;
+    --panel-highlight: rgba(255, 255, 255, 0.8);
+    --verify: #0a6b4a;
+    --gap: #8a5200;
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ink: #f4f6fb;
+  --ink-raised: #ffffff;
+  --paper: #0b1020;
+  --haze: #4a5675;
+  --line: rgba(11, 16, 32, 0.12);
+  --focus: #005f8a;
+  --panel-highlight: rgba(255, 255, 255, 0.8);
+  --verify: #0a6b4a;
+  --gap: #8a5200;
+}

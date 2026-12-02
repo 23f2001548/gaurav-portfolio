@@ -1,0 +1,74 @@
+{
+  "name": "Gaurav Jha",
+  "headline": "Aspiring Data Analyst / Data Scientist",
+  "location": "India",
+  "summary": "Data Science student at IIT Madras (BS Degree) with hands-on experience in Python, SQL, machine learning and deep learning, plus full-stack web development with Flask and Vue.js. Builds end-to-end applications, from multi-user backends with background jobs to responsive React front ends, and turns raw data into clear, actionable insights. Seeking a data analyst or data science role.",
+  "education": [
+    {
+      "institution": "Indian Institute of Technology Madras",
+      "degree": "BS in Data Science and Applications",
+      "period": "2023 - Present",
+      "cgpa": 7.5,
+      "coursework": ["Machine Learning", "Deep Learning", "Databases and SQL", "Application Development", "Python Programming", "Mathematics for Data Science", "Statistics for Data Science", "Data Structures and Algorithms"]
+    }
+  ],
+  "skills": {
+    "languages": ["Python", "SQL", "Java", "JavaScript", "Bash"],
+    "data_science_ml": ["Pandas", "NumPy", "Scikit-learn", "PyTorch", "TensorFlow", "Seaborn", "Chart.js", "Generative AI"],
+    "web_development": ["Flask", "Vue.js", "React", "Node.js", "HTML5", "CSS3", "Bootstrap", "Tailwind CSS"],
+    "databases_backend": ["MySQL", "PostgreSQL", "SQLite", "Redis", "Celery", "REST APIs"],
+    "tools": ["Git", "GitHub", "Linux (WSL)", "Postman", "Vercel", "MailHog"]
+  },
+  "projects": [
+    {
+      "name": "Quizmaster App",
+      "description": "Multi-user exam preparation platform",
+      "tech": ["Flask", "Vue 3", "Redis", "Celery", "SQL"],
+      "highlights": [
+        "Built a role-based exam preparation platform with separate admin and student dashboards.",
+        "Used Redis and Celery for background and scheduled jobs; includes score analytics and attempt history."
+      ],
+      "links": { "github": "https://github.com/23f2001548/quizmaster-app" }
+    },
+    {
+      "name": "IITM BS Hub",
+      "description": "Resource platform for IITM BS students",
+      "tech": ["React 19", "Vite", "Tailwind CSS 4", "React Router"],
+      "highlights": [
+        "Deployed a React app that gathers portals, notes and study resources for IITM BS students.",
+        "Built Grade Predictor and CGPA Calculator tools with dark-mode support."
+      ],
+      "links": { "github": "https://github.com/23f2001548/iitmbshub", "live": "https://sanskari.vercel.app" }
+    },
+    {
+      "name": "Smart MCQ Solver",
+      "description": "Deep learning and NLP project for a Kaggle competition",
+      "tech": ["Python", "PyTorch", "Hugging Face Transformers", "Scikit-learn", "Streamlit", "Weights & Biases"],
+      "highlights": [
+        "Compared TF-IDF + Logistic Regression, fine-tuned DeBERTa-v3-base and a from-scratch BiLSTM for a Kaggle MCQ challenge.",
+        "Best Kaggle score of 0.75644 with DeBERTa; deployed on Streamlit and Hugging Face."
+      ],
+      "links": {
+        "github": "https://github.com/23f2001548/DL-23f2001548-notebook-t22026",
+        "live": "https://deberta-mcq-solver.streamlit.app/",
+        "model": "https://huggingface.co/gauravjhaiitm/deberta-mcq-solver"
+      }
+    }
+  ],
+  "experience": [],
+  "certifications": [
+    { "title": "Organizational Behaviour", "issuer": "NPTEL Online Certification (IIT Hyderabad)", "grade": "Elite + Silver", "issued": "Nov 2026" },
+    { "title": "Business Analytics and Text Mining Modeling using Python", "issuer": "NPTEL Online Certification (IIT Roorkee)", "grade": "Elite + Silver", "issued": "Oct 2026" },
+    { "title": "Cloud Computing and Distributed Systems", "issuer": "NPTEL Online Certification (IIT Kanpur)", "grade": "Elite + Silver", "issued": "Jan-Mar 2026" },
+    { "title": "User-centric Computing for Human-Computer Interaction", "issuer": "NPTEL Online Certification (IIT Guwahati)", "grade": "Elite + Silver", "issued": "Jan-Mar 2026" }
+  ],
+  "links": {
+    "email": "23f2001548@ds.study.iitm.ac.in",
+    "linkedin": "https://www.linkedin.com/in/gauravjhaiitm",
+    "github": "https://github.com/23f2001548",
+    "kaggle": "https://kaggle.com/gauravjhaiitm",
+    "leetcode": "https://leetcode.com/u/chves5kbov/",
+    "geeksforgeeks": "https://www.geeksforgeeks.org/profile/23f2000cvd"
+  },
+  "not_provided": ["work experience", "internships", "expected salary", "notice period", "phone number", "resume PDF link"]
+}

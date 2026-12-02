@@ -1,0 +1,249 @@
+/* Chat surface. Uses tokens only. The gradient appears on exactly three
+   surfaces here: the orb, user bubbles / the send button, and the composer
+   focus ring. Text on gradient is --on-accent. */
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 20rem;
+  min-width: 0;
+  gap: var(--space-3);
+}
+
+.chat__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2rem;
+}
+.chat__header:empty { display: none; }
+
+.chat__body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.chat__log {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-1);
+}
+
+/* Orb. CSS-only placeholder for the later canvas implementation. */
+.core-orb {
+  display: inline-block;
+  flex: none;
+  border-radius: var(--radius-round);
+  background: var(--accent-gradient);
+  animation: orb-breathe 4s var(--ease-standard) infinite;
+}
+.core-orb--lg { width: 5rem; height: 5rem; }
+.core-orb--sm { width: 2rem; height: 2rem; }
+.core-orb--avatar { width: 1.75rem; height: 1.75rem; margin-top: var(--space-1); }
+.core-orb[data-state="listening"] { animation: orb-breathe 2s var(--ease-standard) infinite; }
+.core-orb[data-state="thinking"] { animation: orb-spin 1.2s linear infinite; }
+.core-orb[data-state="speaking"] { animation: orb-speak 0.7s var(--ease-standard) infinite; }
+
+@keyframes orb-breathe { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.05); opacity: 1; } }
+@keyframes orb-spin { to { transform: rotate(360deg); } }
+@keyframes orb-speak { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+
+/* Empty state: left-aligned, an invitation. */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: auto 0;
+  max-width: var(--measure);
+}
+.empty__title { margin: var(--space-2) 0 0; }
+.empty__sub { margin: 0; }
+
+.suggestions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.chip {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  background: var(--ink-raised);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+.chip:hover { border-color: var(--haze); }
+
+/* Messages */
+.msg { display: flex; gap: var(--space-3); max-width: 100%; animation: msg-in var(--duration-base) var(--ease-enter); }
+.msg--user { justify-content: flex-end; }
+.msg__col { min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+@keyframes msg-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.bubble {
+  max-width: var(--measure);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-bubble);
+  overflow-wrap: anywhere;
+}
+.bubble--user {
+  background: var(--accent-gradient);
+  color: var(--on-accent);
+  border-bottom-right-radius: var(--radius-bubble-tail);
+  white-space: pre-wrap;
+}
+.bubble--assistant {
+  background: var(--ink-raised);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 var(--panel-highlight);
+  border-bottom-left-radius: var(--radius-bubble-tail);
+  backdrop-filter: blur(12px);
+}
+/* A cut-off answer is marked by shape and text as well as colour. */
+.bubble--assistant[data-incomplete="true"] { border-style: dashed; border-color: var(--gap); }
+.incomplete-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  color: var(--gap);
+}
+
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md ul, .md ol { padding-left: var(--space-5); margin: 0 0 var(--space-4); }
+.md pre { overflow-x: auto; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-panel); }
+.md code { font-size: 0.9em; }
+.md--streaming > :last-child::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--haze);
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+
+/* Hover actions: always in the DOM and tab order; shown on hover/focus, and
+   always on touch devices. */
+.actions { display: flex; gap: var(--space-1); opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
+.msg:hover .actions, .actions:focus-within { opacity: 1; }
+@media (hover: none) { .actions { opacity: 1; } }
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: transparent;
+  color: var(--haze);
+  cursor: pointer;
+}
+.action:hover, .action[aria-pressed="true"] { color: var(--paper); }
+
+/* Typing indicator */
+.typing { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2) 0 var(--space-2) 2.5rem; }
+.typing__dots { display: inline-flex; gap: var(--space-1); }
+.typing__dot { width: 6px; height: 6px; border-radius: var(--radius-round); background: var(--haze); animation: dot-wave 1s var(--ease-standard) infinite; }
+.typing__dot:nth-child(2) { animation-delay: 0.15s; }
+.typing__dot:nth-child(3) { animation-delay: 0.3s; }
+.typing__line { width: min(16rem, 60%); height: 0.75rem; border-radius: var(--radius-panel); background: var(--line); animation: skeleton 1.4s var(--ease-standard) infinite; }
+@keyframes dot-wave { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+@keyframes skeleton { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+/* Jump to latest */
+.jump {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-3);
+  transform: translateX(-50%);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  background: var(--ink-raised);
+  cursor: pointer;
+  animation: jump-bounce 1.6s var(--ease-standard) infinite;
+}
+@keyframes jump-bounce { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -4px); } }
+
+/* Errors and confirmation */
+.error, .confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--ink-raised);
+}
+.error { border-color: var(--gap); }
+.error__text, .confirm p { margin: 0; }
+.confirm { flex-direction: column; align-items: flex-start; }
+.confirm__buttons { display: flex; gap: var(--space-2); }
+.text-button {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: transparent;
+  cursor: pointer;
+}
+.text-button:hover { border-color: var(--haze); }
+.text-button--danger { border-color: var(--gap); }
+
+/* Composer. The gradient ring is the focus indicator for the textarea; a solid
+   outline sits outside it so focus also clears 3:1 on the light theme. */
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--ink-raised);
+  box-shadow: inset 0 1px 0 var(--panel-highlight);
+}
+.composer:focus-within {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--ink-raised), var(--ink-raised)) padding-box,
+    var(--accent-gradient) border-box;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.composer__field {
+  flex: 1;
+  min-width: 0;
+  max-height: 200px;
+  padding: var(--space-2);
+  border: 0;
+  background: transparent;
+  resize: none;
+  line-height: var(--leading-body);
+}
+.composer__field:focus-visible { outline: none; }
+.composer__field::placeholder { color: var(--haze); }
+.composer__count { align-self: center; font-size: var(--text-xs); color: var(--haze); }
+
+.send {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--accent-gradient);
+  color: var(--on-accent);
+  cursor: pointer;
+}
+.send:disabled { background: var(--line); color: var(--haze); cursor: not-allowed; }
