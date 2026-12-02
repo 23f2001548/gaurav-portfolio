@@ -21,14 +21,14 @@ describe('heroShaders', () => {
     }
   });
 
-  it('all shaders begin with #version 300 es', () => {
+  it('all shaders contain precision highp float', () => {
     const names = [
       'SIM_VERT', 'PARTICLE_SIM_FRAG', 'FLUID_ADVECT_FRAG',
       'FLUID_DIVERGENCE_FRAG', 'FLUID_PRESSURE_FRAG', 'FLUID_GRADIENT_FRAG',
       'FLUID_VORTICITY_FRAG', 'FLUID_SPLAT_FRAG', 'POINT_VERT', 'POINT_FRAG',
     ];
     for (const name of names) {
-      expect(S[name], `${name} should start with #version 300 es`).toMatch(/^#version 300 es/);
+      expect(S[name], `${name} should contain precision highp float`).toContain('precision highp float');
     }
   });
 

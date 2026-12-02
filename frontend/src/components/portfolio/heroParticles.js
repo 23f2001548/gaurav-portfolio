@@ -111,8 +111,7 @@ export class ParticleSim {
         uTime:      { value: 0 },
         uDPR:       { value: Math.min(typeof window !== 'undefined' ? window.devicePixelRatio : 1, 2) },
         uModelMat:  { value: new THREE.Matrix4() },
-        uViewMat:   { value: new THREE.Matrix4() },
-        uProjMat:   { value: new THREE.Matrix4() },
+        uProjView:  { value: new THREE.Matrix4() },
       },
       transparent: true,
       blending: THREE.AdditiveBlending,
@@ -135,12 +134,10 @@ export class ParticleSim {
     // Render seed texture into both ping-pong targets via a copy pass
     const copyMat = new THREE.RawShaderMaterial({
       vertexShader: SIM_VERT,
-      fragmentShader: `#version 300 es
-precision highp float;
+      fragmentShader: `precision highp float;
 uniform sampler2D uSeed;
-in vec2 vUv;
-out vec4 fragColor;
-void main() { fragColor = texture(uSeed, vUv); }`,
+varying vec2 vUv;
+void main() { gl_FragColor = texture2D(uSeed, vUv); }`,
       uniforms: { uSeed: { value: seedTex } },
       depthTest: false,
       depthWrite: false,
@@ -175,7 +172,8 @@ void main() { fragColor = texture(uSeed, vUv); }`,
     // Update point sprite with new positions
     this._ptMat.uniforms.uPositions.value = this._pos.read.texture;
     this._ptMat.uniforms.uTime.value      = this._time;
-    if (modelMat)   this._ptMat.uniforms.uModelMat.value = modelMat;
+    if (modelMat)    this._ptMat.uniforms.uModelMat.value  = modelMat;
+    if (projViewMat) this._ptMat.uniforms.uProjView.value  = projViewMat;
   }
 
   get points() { return this._points; }

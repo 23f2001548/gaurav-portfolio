@@ -1,14 +1,15 @@
 // GLSL shader source strings for AXON-inspired hero particle + fluid system.
+// Uses GLSL ES 1.00 syntax (attribute/varying/gl_FragColor/texture2D) so
+// Three.js can prepend its #define lines without breaking the version directive.
 
-const PREAMBLE = `#version 300 es
-precision highp float;
+const PREAMBLE = `precision highp float;
 precision highp int;
 `;
 
 // ─── Shared fullscreen triangle vertex shader ──────────────────────────────
 export const SIM_VERT = PREAMBLE + `
-in vec2 position;
-out vec2 vUv;
+attribute vec2 position;
+varying vec2 vUv;
 void main() {
   vUv = position * 0.5 + 0.5;
   gl_Position = vec4(position, 0.0, 1.0);
@@ -23,13 +24,12 @@ uniform vec2      uPoint;
 uniform float     uRadius;
 uniform vec3      uColor;
 uniform float     uAspectRatio;
-in vec2 vUv;
-out vec4 fragColor;
+varying vec2 vUv;
 void main() {
   vec2 d = vUv - uPoint;
   d.x *= uAspectRatio;
   float splash = exp(-dot(d, d) / uRadius);
-  fragColor = texture(uTarget, vUv) + vec4(uColor * splash, 1.0);
+  gl_FragColor = texture2D(uTarget, vUv) + vec4(uColor * splash, 1.0);
 }
 `;
 
@@ -39,42 +39,39 @@ uniform sampler2D uSource;
 uniform float     uDissipation;
 uniform float     uDt;
 uniform vec2      uTexelSize;
-in vec2 vUv;
-out vec4 fragColor;
+varying vec2 vUv;
 void main() {
-  vec2 vel = texture(uVelocity, vUv).xy;
+  vec2 vel = texture2D(uVelocity, vUv).xy;
   vec2 coord = vUv - uDt * uTexelSize * vel;
-  fragColor = uDissipation * texture(uSource, coord);
+  gl_FragColor = uDissipation * texture2D(uSource, coord);
 }
 `;
 
 export const FLUID_VORTICITY_FRAG = PREAMBLE + `
 uniform sampler2D uVelocity;
 uniform vec2      uTexelSize;
-in vec2 vUv;
-out vec4 fragColor;
+varying vec2 vUv;
 void main() {
-  float L = texture(uVelocity, vUv - vec2(uTexelSize.x, 0.0)).y;
-  float R = texture(uVelocity, vUv + vec2(uTexelSize.x, 0.0)).y;
-  float T = texture(uVelocity, vUv + vec2(0.0, uTexelSize.y)).x;
-  float B = texture(uVelocity, vUv - vec2(0.0, uTexelSize.y)).x;
+  float L = texture2D(uVelocity, vUv - vec2(uTexelSize.x, 0.0)).y;
+  float R = texture2D(uVelocity, vUv + vec2(uTexelSize.x, 0.0)).y;
+  float T = texture2D(uVelocity, vUv + vec2(0.0, uTexelSize.y)).x;
+  float B = texture2D(uVelocity, vUv - vec2(0.0, uTexelSize.y)).x;
   float vort = 0.5 * (R - L - T + B);
-  fragColor = vec4(vort, 0.0, 0.0, 1.0);
+  gl_FragColor = vec4(vort, 0.0, 0.0, 1.0);
 }
 `;
 
 export const FLUID_DIVERGENCE_FRAG = PREAMBLE + `
 uniform sampler2D uVelocity;
 uniform vec2      uTexelSize;
-in vec2 vUv;
-out vec4 fragColor;
+varying vec2 vUv;
 void main() {
-  float L = texture(uVelocity, vUv - vec2(uTexelSize.x, 0.0)).x;
-  float R = texture(uVelocity, vUv + vec2(uTexelSize.x, 0.0)).x;
-  float T = texture(uVelocity, vUv + vec2(0.0, uTexelSize.y)).y;
-  float B = texture(uVelocity, vUv - vec2(0.0, uTexelSize.y)).y;
+  float L = texture2D(uVelocity, vUv - vec2(uTexelSize.x, 0.0)).x;
+  float R = texture2D(uVelocity, vUv + vec2(uTexelSize.x, 0.0)).x;
+  float T = texture2D(uVelocity, vUv + vec2(0.0, uTexelSize.y)).y;
+  float B = texture2D(uVelocity, vUv - vec2(0.0, uTexelSize.y)).y;
   float div = 0.5 * (R - L + T - B);
-  fragColor = vec4(div, 0.0, 0.0, 1.0);
+  gl_FragColor = vec4(div, 0.0, 0.0, 1.0);
 }
 `;
 
@@ -83,16 +80,15 @@ uniform sampler2D uPressure;
 uniform sampler2D uDivergence;
 uniform vec2      uTexelSize;
 uniform float     uDissipation;
-in vec2 vUv;
-out vec4 fragColor;
+varying vec2 vUv;
 void main() {
-  float L = texture(uPressure, vUv - vec2(uTexelSize.x, 0.0)).x;
-  float R = texture(uPressure, vUv + vec2(uTexelSize.x, 0.0)).x;
-  float T = texture(uPressure, vUv + vec2(0.0, uTexelSize.y)).x;
-  float B = texture(uPressure, vUv - vec2(0.0, uTexelSize.y)).x;
-  float div = texture(uDivergence, vUv).x;
+  float L = texture2D(uPressure, vUv - vec2(uTexelSize.x, 0.0)).x;
+  float R = texture2D(uPressure, vUv + vec2(uTexelSize.x, 0.0)).x;
+  float T = texture2D(uPressure, vUv + vec2(0.0, uTexelSize.y)).x;
+  float B = texture2D(uPressure, vUv - vec2(0.0, uTexelSize.y)).x;
+  float div = texture2D(uDivergence, vUv).x;
   float p = (L + R + T + B - div) * 0.25 * uDissipation;
-  fragColor = vec4(p, 0.0, 0.0, 1.0);
+  gl_FragColor = vec4(p, 0.0, 0.0, 1.0);
 }
 `;
 
@@ -100,16 +96,15 @@ export const FLUID_GRADIENT_FRAG = PREAMBLE + `
 uniform sampler2D uPressure;
 uniform sampler2D uVelocity;
 uniform vec2      uTexelSize;
-in vec2 vUv;
-out vec4 fragColor;
+varying vec2 vUv;
 void main() {
-  float pL = texture(uPressure, vUv - vec2(uTexelSize.x, 0.0)).x;
-  float pR = texture(uPressure, vUv + vec2(uTexelSize.x, 0.0)).x;
-  float pT = texture(uPressure, vUv + vec2(0.0, uTexelSize.y)).x;
-  float pB = texture(uPressure, vUv - vec2(0.0, uTexelSize.y)).x;
-  vec2 vel = texture(uVelocity, vUv).xy;
+  float pL = texture2D(uPressure, vUv - vec2(uTexelSize.x, 0.0)).x;
+  float pR = texture2D(uPressure, vUv + vec2(uTexelSize.x, 0.0)).x;
+  float pT = texture2D(uPressure, vUv + vec2(0.0, uTexelSize.y)).x;
+  float pB = texture2D(uPressure, vUv - vec2(0.0, uTexelSize.y)).x;
+  vec2 vel = texture2D(uVelocity, vUv).xy;
   vel -= 0.5 * vec2(pR - pL, pT - pB);
-  fragColor = vec4(vel, 0.0, 1.0);
+  gl_FragColor = vec4(vel, 0.0, 1.0);
 }
 `;
 
@@ -125,8 +120,7 @@ uniform sampler2D uFluidVel;
 uniform sampler2D uFluidDen;
 uniform mat4      uModelMat;
 uniform mat4      uProjView;
-in vec2 vUv;
-out vec4 fragColor;
+varying vec2 vUv;
 
 // ── Curl noise helpers ──────────────────────────────────────────────────────
 vec3 snoiseVec3(vec3 x) {
@@ -154,25 +148,20 @@ vec3 curlNoise(vec3 p) {
 }
 
 // ── SDF: twisted hollow ring ────────────────────────────────────────────────
-// Mirror depth for symmetric seam
 vec3 mirrorZ(vec3 p) {
   p.z = sqrt(p.z * p.z + 0.0215) - sqrt(0.012);
   return p;
 }
 
-// Rotate by quaternion (0.5, 0.5, 0.5, 0.5)
 vec3 rotateQuat(vec3 v) {
-  // q = (0.5, 0.5, 0.5, 0.5) normalised → identity-ish twisted rotation
-  // applying: v' = q * (0, v) * q^-1
   float x = v.x, y = v.y, z = v.z;
-  return vec3(z, x, y); // simplified for (0.5,0.5,0.5,0.5)
+  return vec3(z, x, y);
 }
 
 float sdfShape(vec3 p) {
   p = mirrorZ(p);
   p = rotateQuat(p);
   if (length(p) > 0.8) return length(p) - 0.7;
-  // Torus-like ring with one large opening: major r=0.45, minor r=0.22
   vec2 q = vec2(length(p.xz) - 0.45, p.y);
   return length(q) - 0.22;
 }
@@ -196,9 +185,9 @@ vec2 worldToScreenUV(vec3 worldPos) {
 }
 
 void main() {
-  vec3 pos    = texture(uPositions, vUv).xyz;
-  vec3 origin = texture(uOrigins,   vUv).xyz;
-  vec4 rnd    = texture(uRandom,    vUv);
+  vec3 pos    = texture2D(uPositions, vUv).xyz;
+  vec3 origin = texture2D(uOrigins,   vUv).xyz;
+  vec4 rnd    = texture2D(uRandom,    vUv);
 
   // Guard: collapse escaped particles
   if (length(pos) > 0.7) pos /= 2.0;
@@ -218,12 +207,12 @@ void main() {
   // Fluid push
   vec2 screenUV = worldToScreenUV(pos);
   if (screenUV.x > 0.0 && screenUV.x < 1.0 && screenUV.y > 0.0 && screenUV.y < 1.0) {
-    vec2 flow = texture(uFluidVel, screenUV).xy;
-    float den = texture(uFluidDen, screenUV).r;
+    vec2 flow = texture2D(uFluidVel, screenUV).xy;
+    float den = texture2D(uFluidDen, screenUV).r;
     pos += vec3(flow, 0.0) * 0.00004 * uHZ * den;
   }
 
-  fragColor = vec4(pos, 1.0);
+  gl_FragColor = vec4(pos, 1.0);
 }
 `;
 
@@ -234,35 +223,34 @@ uniform sampler2D uPositions;
 uniform float     uTime;
 uniform float     uDPR;
 uniform mat4      uModelMat;
-uniform mat4      uViewMat;
-uniform mat4      uProjMat;
-in vec2  position;   // UV into positions texture
-in vec4  aRandom;
-out vec4 vRandom;
-out float vScale;
+uniform mat4      uProjView;
+attribute vec2 position;
+attribute vec4 aRandom;
+varying vec4  vRandom;
+varying float vScale;
 
 void main() {
-  vec3 worldPos = texture(uPositions, position).xyz;
+  vec3 worldPos = texture2D(uPositions, position).xyz;
 
   // Scatter outliers
   worldPos *= mix(1.0, 1.5, pow(aRandom.y, 150.0));
 
-  vec4 viewPos = uViewMat * uModelMat * vec4(worldPos, 1.0);
-  float viewDist = -viewPos.z;
+  vec4 clipPos = uProjView * uModelMat * vec4(worldPos, 1.0);
+  // clipPos.w == -viewZ in perspective projection
+  float viewDist = max(clipPos.w, 0.1);
 
   vScale = smoothstep(3.0, 15.0, viewDist) * mix(0.5, 1.0, aRandom.z);
   vRandom = aRandom;
 
-  gl_PointSize = max(1.0, 0.04 * uDPR * 2.0 * vScale * (1000.0 / max(viewDist, 0.1)));
-  gl_Position = uProjMat * viewPos;
+  gl_PointSize = max(1.0, 0.04 * uDPR * 2.0 * vScale * (1000.0 / viewDist));
+  gl_Position = clipPos;
 }
 `;
 
 export const POINT_FRAG = PREAMBLE + `
 uniform float uTime;
-in vec4  vRandom;
-in float vScale;
-out vec4 fragColor;
+varying vec4  vRandom;
+varying float vScale;
 
 void main() {
   // Discard outside circle
@@ -278,6 +266,6 @@ void main() {
   vec3 lavender = vec3(0.6, 0.45, 1.0);
   vec3 col = mix(baseCol, lavender, pow(vRandom.z, 100.0));
 
-  fragColor = vec4(col * sparkle, 1.0);
+  gl_FragColor = vec4(col * sparkle, 1.0);
 }
 `;

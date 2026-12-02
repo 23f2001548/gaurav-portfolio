@@ -29,10 +29,18 @@ function getUniqueTags(projects = []) {
   return tags;
 }
 
+// skills may be an array OR an object of { category: string[] }
+function flattenSkills(skills) {
+  if (!skills) return [];
+  if (Array.isArray(skills)) return skills;
+  return Object.values(skills).flat();
+}
+
 export default function HeroSection({ profile, onChat, mouse }) {
   const initials   = getInitials(profile.name);
   const uniqueTags = getUniqueTags(profile.projects);
   const counter    = `0${Math.min(profile.projects?.length ?? 0, 9)}`;
+  const flatSkills = flattenSkills(profile.skills);
 
   function onMouseMove(e) {
     if (mouse?.current) {
@@ -52,7 +60,6 @@ export default function HeroSection({ profile, onChat, mouse }) {
         <div className="axon-brand">
           <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="20" cy="20" r="18.5" stroke="white" strokeWidth="1.6" />
-            {/* 8-point star */}
             <polygon
               points="20,8 21.8,17.2 28.3,11.7 22.8,18.2 32,20 22.8,21.8 28.3,28.3 21.8,22.8 20,32 18.2,22.8 11.7,28.3 17.2,21.8 8,20 17.2,18.2 11.7,11.7 18.2,17.2"
               fill="white"
@@ -109,7 +116,7 @@ export default function HeroSection({ profile, onChat, mouse }) {
           <div className="axon-block">
             <h2 className="axon-heading">[stack]</h2>
             <ul>
-              {(profile.skills ?? []).slice(0, 6).map((s) => (
+              {flatSkills.slice(0, 6).map((s) => (
                 <li key={s}>• {s}</li>
               ))}
             </ul>
@@ -118,22 +125,12 @@ export default function HeroSection({ profile, onChat, mouse }) {
           <div className="axon-block">
             <h2 className="axon-heading">[connect]</h2>
             {profile.links?.github && (
-              <a
-                href={profile.links.github}
-                className="axon-link"
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a href={profile.links.github} className="axon-link" target="_blank" rel="noreferrer">
                 Github →
               </a>
             )}
             {profile.links?.linkedin && (
-              <a
-                href={profile.links.linkedin}
-                className="axon-link"
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a href={profile.links.linkedin} className="axon-link" target="_blank" rel="noreferrer">
                 LinkedIn →
               </a>
             )}
