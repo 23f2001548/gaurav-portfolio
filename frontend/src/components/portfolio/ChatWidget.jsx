@@ -15,15 +15,10 @@ function RobotIcon() {
 
 export function ChatFAB({ onClick }) {
   return (
-    <motion.button
-      className="chat-fab"
-      onClick={onClick}
-      aria-label="Open chat with Gaurav's AI"
-      whileTap={{ scale: 0.92 }}
-    >
-      <span className="chat-fab-pulse" />
+    <button className="pf-fab" onClick={onClick} aria-label="Open chat">
+      <span className="pf-fab-label">Ask me anything</span>
       <RobotIcon />
-    </motion.button>
+    </button>
   );
 }
 
@@ -32,7 +27,7 @@ export default function ChatWidget({ open, onClose, profile }) {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="chat-modal-overlay"
+          className="pf-modal-overlay"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -40,22 +35,20 @@ export default function ChatWidget({ open, onClose, profile }) {
           onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
         >
           <motion.div
-            className="chat-modal"
-            initial={{ opacity: 0, y: 40, scale: 0.95 }}
+            className="pf-modal"
+            initial={{ opacity: 0, y: 48, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 40, scale: 0.95 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0, y: 48, scale: 0.94 }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="chat-modal-header">
-              <div className="chat-modal-title">
-                <span className="chat-modal-dot" />
-                Chat with Gaurav's AI
+            <div className="pf-modal-header">
+              <div className="pf-modal-title">
+                <span className="pf-modal-dot" />
+                Gaurav's AI
               </div>
-              <button className="chat-modal-close" onClick={onClose} aria-label="Close chat">
-                ×
-              </button>
+              <button className="pf-modal-close" onClick={onClose} aria-label="Close">×</button>
             </div>
-            <div className="chat-modal-body">
+            <div className="pf-modal-body">
               <ChatWindow profile={profile} />
             </div>
           </motion.div>

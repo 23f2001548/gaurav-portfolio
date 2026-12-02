@@ -1,47 +1,62 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { splitWords, revealChars } from "../../lib/splitText";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function ContactSection({ links, onChat }) {
-  const ref = useRef(null);
+  const titleRef = useRef(null);
+  const rowRef = useRef(null);
 
   useEffect(() => {
-    const els = ref.current.querySelectorAll(".reveal");
-    gsap.to(els, {
-      opacity: 1,
-      y: 0,
-      duration: 0.7,
-      stagger: 0.12,
-      ease: "power3.out",
-      scrollTrigger: { trigger: ref.current, start: "top 80%" },
+    const chars = splitWords(titleRef.current);
+    ScrollTrigger.create({
+      trigger: titleRef.current,
+      start: "top 80%",
+      onEnter: () => {
+        revealChars(chars, { duration: 1.1, stagger: 0.025 });
+        gsap.to(rowRef.current, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", delay: 0.5 });
+      },
+      once: true,
     });
   }, []);
 
   return (
-    <section id="contact" ref={ref}>
-      <div className="divider" />
-      <div className="contact-section">
-        <p className="section-label reveal">Contact</p>
-        <h2 className="contact-title reveal">
-          Let's <span className="gradient-text">connect</span>
+    <section id="contact">
+      <div className="pf-contact-wrap">
+        <p className="pf-section-num">06 — Contact</p>
+        <h2 className="pf-contact-title" ref={titleRef}>
+          Let's talk<span className="accent-dot">.</span>
         </h2>
-        <p className="contact-sub reveal">
-          Open to data analyst and data science roles. Feel free to reach out or just chat with my AI — it knows everything about me.
-        </p>
-        <div className="contact-links reveal">
-          <button className="btn-primary" onClick={onChat}>
-            Chat with my AI
-          </button>
-          <a href={`mailto:${links.email}`} className="btn-secondary">
-            Send email
-          </a>
-          <a href={links.linkedin} target="_blank" rel="noreferrer" className="btn-secondary">
-            LinkedIn
-          </a>
+        <div
+          ref={rowRef}
+          className="pf-contact-row"
+          style={{ opacity: 0, transform: "translateY(24px)" }}
+        >
+          <p className="pf-contact-sub">
+            Open to data analyst and data science roles. Happy to chat about projects, opportunities, or just say hello.
+          </p>
+          <div className="pf-contact-links">
+            <button className="pf-contact-link primary" onClick={onChat}>
+              Chat with AI
+            </button>
+            <a href={`mailto:${links.email}`} className="pf-contact-link">
+              Email
+            </a>
+            <a href={links.linkedin} target="_blank" rel="noreferrer" className="pf-contact-link">
+              LinkedIn ↗
+            </a>
+            <a href={links.github} target="_blank" rel="noreferrer" className="pf-contact-link">
+              GitHub ↗
+            </a>
+          </div>
         </div>
       </div>
+      <footer className="pf-footer">
+        <span>© 2026 Gaurav Jha</span>
+        <span>Built with React + Three.js + GSAP</span>
+      </footer>
     </section>
   );
 }

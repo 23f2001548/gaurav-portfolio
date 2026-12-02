@@ -1,54 +1,64 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
-import ParticleCanvas from "./ParticleCanvas";
+import { splitWords, revealChars } from "../../lib/splitText";
+import HeroScene from "./HeroScene";
 
-export default function HeroSection({ profile, onChat }) {
-  const eyebrowRef = useRef(null);
+export default function HeroSection({ profile, onChat, mouse }) {
   const nameRef = useRef(null);
-  const headlineRef = useRef(null);
-  const actionsRef = useRef(null);
-  const scrollRef = useRef(null);
+  const roleRef = useRef(null);
+  const ctaRef = useRef(null);
+  const rightRef = useRef(null);
 
   useEffect(() => {
-    const tl = gsap.timeline({ delay: 0.2 });
-    tl.to(eyebrowRef.current, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" })
-      .to(nameRef.current, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, "-=0.3")
-      .to(headlineRef.current, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, "-=0.4")
-      .to(actionsRef.current, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, "-=0.3")
-      .to(scrollRef.current, { opacity: 1, duration: 0.5 }, "-=0.2");
+    const chars = splitWords(nameRef.current);
+    const roleSpan = roleRef.current.querySelector("span");
+
+    const tl = gsap.timeline({ delay: 0.1 });
+    tl.add(revealChars(chars, { duration: 1.1, stagger: 0.018 }))
+      .to(roleSpan, { y: 0, duration: 0.7, ease: "power3.out" }, "-=0.6")
+      .to(ctaRef.current, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, "-=0.4")
+      .to(rightRef.current, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, "-=0.4");
   }, []);
 
+  const onMouseMove = (e) => {
+    const { innerWidth, innerHeight } = window;
+    mouse.current = {
+      x: (e.clientX / innerWidth) * 2 - 1,
+      y: -(e.clientY / innerHeight) * 2 + 1,
+    };
+  };
+
   return (
-    <section id="home">
-      <ParticleCanvas />
-      <div className="hero">
-        <p className="hero-eyebrow" ref={eyebrowRef} style={{ transform: "translateY(20px)" }}>
-          {profile.location} · Available for opportunities
-        </p>
-        <h1 className="hero-name" ref={nameRef} style={{ transform: "translateY(30px)" }}>
-          {profile.name.split(" ").map((word, i) => (
-            <span key={i} style={{ display: "block" }}>
-              {i === 1 ? <span className="gradient-text">{word}</span> : word}
+    <section id="home" className="pf-hero" onMouseMove={onMouseMove}>
+      <HeroScene mouse={mouse} />
+      <div className="pf-hero-content">
+        <div className="pf-hero-left">
+          <h1 className="pf-hero-name" ref={nameRef}>{profile.name}</h1>
+          <p className="pf-hero-role" ref={roleRef}>
+            <span style={{ display: "inline-block", transform: "translateY(100%)" }}>
+              {profile.headline}
             </span>
-          ))}
-        </h1>
-        <p className="hero-headline" ref={headlineRef} style={{ transform: "translateY(20px)" }}>
-          {profile.headline}
-        </p>
-        <div className="hero-actions" ref={actionsRef} style={{ transform: "translateY(20px)" }}>
-          <button className="btn-primary" onClick={onChat}>
-            Chat with me
+          </p>
+          <button
+            ref={ctaRef}
+            className="pf-hero-cta"
+            onClick={onChat}
+            style={{ marginTop: 32, display: "block" }}
+          >
+            Chat with my AI
           </button>
-          <a href="#projects" className="btn-secondary">
-            View projects
-          </a>
-          <a href={profile.links.github} target="_blank" rel="noreferrer" className="btn-secondary">
-            GitHub
-          </a>
         </div>
-        <div className="hero-scroll" ref={scrollRef}>
-          <div className="hero-scroll-line" />
-          <span>Scroll to explore</span>
+        <div
+          ref={rightRef}
+          className="pf-hero-right"
+          style={{ opacity: 0, transform: "translateY(20px)" }}
+        >
+          <span className="pf-hero-location">{profile.location}</span>
+          <div className="pf-hero-scroll">
+            <div className="pf-hero-scroll-line" />
+            scroll
+          </div>
+          <span className="pf-hero-index">01 / 06</span>
         </div>
       </div>
     </section>
