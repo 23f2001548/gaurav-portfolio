@@ -1,84 +1,49 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { LazyMotion, m } from "framer-motion";
-import { getProfile } from "./api.js";
-import { usePreferences } from "./hooks/usePreferences.js";
-import { useServerWake } from "./hooks/useServerWake.js";
-import ChatWindow from "./components/ChatWindow.jsx";
-import EffectsToggle from "./components/EffectsToggle.jsx";
-import Hero from "./components/Hero.jsx";
-import ServerWakeNotice from "./components/ServerWakeNotice.jsx";
-import Sidebar from "./components/Sidebar.jsx";
-import ThemeToggle from "./components/ThemeToggle.jsx";
-import "./styles/shell.css";
-
-const loadFeatures = () => import("./motionFeatures.js").then((mod) => mod.default);
+import { useEffect, useState } from "react";
+import { API_BASE } from "./api";
+import NavBar from "./components/portfolio/NavBar";
+import HeroSection from "./components/portfolio/HeroSection";
+import AboutSection from "./components/portfolio/AboutSection";
+import ProjectsSection from "./components/portfolio/ProjectsSection";
+import SkillsSection from "./components/portfolio/SkillsSection";
+import EducationSection from "./components/portfolio/EducationSection";
+import ContactSection from "./components/portfolio/ContactSection";
+import ChatWidget, { ChatFAB } from "./components/portfolio/ChatWidget";
+import "./styles/tokens.css";
+import "./styles/base.css";
+import "./styles/portfolio.css";
 
 export default function App() {
-  const prefs = usePreferences();
-  const { phase, retry: retryServer } = useServerWake();
   const [profile, setProfile] = useState(null);
-  const [profileFailed, setProfileFailed] = useState(false);
-  const chatRef = useRef(null);
-  const latest = useRef(0);
+  const [chatOpen, setChatOpen] = useState(false);
 
-  const loadProfile = useCallback(() => {
-    const request = ++latest.current;
-    setProfileFailed(false);
-    getProfile().then(
-      (p) => request === latest.current && setProfile(p),
-      () => request === latest.current && setProfileFailed(true),
-    );
+  useEffect(() => {
+    fetch(`${API_BASE}/api/profile`)
+      .then(r => r.json())
+      .then(setProfile)
+      .catch(() => {});
   }, []);
 
-  // The profile is requested once the server has answered (or the wait budget is
-  // spent), not in parallel with the probes: against a sleeping server a parallel
-  // request would fail or hang and then need a second attempt anyway.
-  useEffect(() => {
-    if (phase === "up" || phase === "down") loadProfile();
-  }, [phase, loadProfile]);
-
-  useEffect(() => () => void latest.current++, []);
-
-  const startChatting = () => {
-    const composer = chatRef.current?.querySelector("textarea");
-    chatRef.current?.scrollIntoView?.({ block: "start" });
-    composer?.focus();
-  };
+  if (!profile) {
+    return (
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "monospace", color: "var(--haze)" }}>
+        Loading…
+      </div>
+    );
+  }
 
   return (
-    <LazyMotion features={loadFeatures} strict>
-      <m.div className="shell" data-shell>
-        <header className="shell__header">
-          <div className="shell__prefs" role="group" aria-label="Preferences">
-            <ThemeToggle theme={prefs.theme} onChange={prefs.setTheme} />
-            <EffectsToggle
-              reduced={prefs.reducedEffects}
-              osReduced={prefs.osReducedMotion}
-              onChange={prefs.setReducedEffects}
-            />
-          </div>
-        </header>
-        <div className="shell__body">
-          <Sidebar profile={profile} />
-          <main className="shell__main">
-            <Hero profile={profile} reducedEffects={prefs.reducedEffects} onStart={startChatting} />
-            <ServerWakeNotice phase={phase} onRetry={retryServer} />
-            {profileFailed && (
-              <div className="notice" role="alert">
-                <p className="notice__text">
-                  Could not load the profile. The chat still works; names and links will appear once it loads.
-                </p>
-                <button type="button" className="toggle" onClick={loadProfile}>
-                  Retry
-                </button>
-              </div>
-            )}
-            <div className="shell__chat" ref={chatRef}>
-              <ChatWindow profile={profile} />
-            </div>
-          </main>
-        </div>
-      </m.div>
-    </LazyMotion>
+    <>
+      <NavBar onChat={() => setChatOpen(true)} />
+      <main>
+        <HeroSection profile={profile} onChat={() => setChatOpen(true)} />
+        <AboutSection profile={profile} />
+        <ProjectsSection projects={profile.projects} />
+        <SkillsSection skills={profile.skills} />
+        <EducationSection education={profile.education} certifications={profile.certifications} />
+        <ContactSection links={profile.links} onChat={() => setChatOpen(true)} />
+      </main>
+      <ChatFAB onClick={() => setChatOpen(true)} />
+      <ChatWidget open={chatOpen} onClose={() => setChatOpen(false)} profile={profile} />
+    </>
   );
 }
