@@ -13,8 +13,6 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
     "@studio-freight/lenis": "^1.0.42",
     "framer-motion": "^14.14.0",
     "gsap": "^3.15.1",

@@ -4,7 +4,7 @@
     {
       "name": "portfolio-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--", "--host"],
+      "runtimeArgs": ["run", "dev", "--prefix", "frontend"],
       "port": 5173,
       "url": "http://localhost:5173"
     }
