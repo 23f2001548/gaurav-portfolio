@@ -1,8 +1,6 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { splitWords, revealChars } from "../../lib/splitText";
-
 gsap.registerPlugin(ScrollTrigger);
 
 export default function EducationSection({ education, certifications }) {
@@ -12,13 +10,12 @@ export default function EducationSection({ education, certifications }) {
   const certsRef = useRef(null);
 
   useEffect(() => {
-    const chars = splitWords(titleRef.current);
     ScrollTrigger.create({
       trigger: titleRef.current,
       start: "top 82%",
       onEnter: () => {
-        gsap.to(cmdRef.current, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
-        revealChars(chars, { duration: 0.9, stagger: 0.02, delay: 0.1 });
+        gsap.to(cmdRef.current,   { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
+        gsap.to(titleRef.current, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", delay: 0.1 });
         gsap.to(listRef.current.children, {
           opacity: 1, y: 0, duration: 0.6, stagger: 0.1, ease: "power3.out", delay: 0.3,
         });
@@ -46,7 +43,7 @@ export default function EducationSection({ education, certifications }) {
           <span className="t-cmd">cat education.md</span>
         </div>
         <h2 className="pf-section-title" ref={titleRef}>
-          Background<span className="accent-dot">.</span>
+          <span className="t-comment">// </span>education
         </h2>
 
         <div ref={listRef} className="pf-timeline">

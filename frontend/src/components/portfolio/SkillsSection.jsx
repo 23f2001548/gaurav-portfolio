@@ -1,8 +1,6 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { splitWords, revealChars } from "../../lib/splitText";
-
 gsap.registerPlugin(ScrollTrigger);
 
 const GROUP_LABELS = {
@@ -40,13 +38,12 @@ export default function SkillsSection({ skills }) {
   const half = Math.ceil(allSkills.length / 2);
 
   useEffect(() => {
-    const chars = splitWords(titleRef.current);
     ScrollTrigger.create({
       trigger: titleRef.current,
       start: "top 82%",
       onEnter: () => {
-        gsap.to(cmdRef.current, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
-        revealChars(chars, { duration: 0.9, stagger: 0.02, delay: 0.1 });
+        gsap.to(cmdRef.current,   { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
+        gsap.to(titleRef.current, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", delay: 0.1 });
         gsap.to(gridRef.current.children, {
           opacity: 1, y: 0, duration: 0.5, stagger: 0.06, ease: "power3.out", delay: 0.3,
         });
@@ -68,7 +65,7 @@ export default function SkillsSection({ skills }) {
           <span className="t-cmd">pip list --format=columns</span>
         </div>
         <h2 className="pf-section-title" ref={titleRef}>
-          What I know<span className="accent-dot">.</span>
+          <span className="t-comment">// </span>skills
         </h2>
       </div>
       <Marquee items={allSkills.slice(0, half)} reverse={false} />

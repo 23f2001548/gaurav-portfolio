@@ -182,15 +182,16 @@ body::after {
   opacity: 0; transform: translateY(10px);
 }
 .pf-section-title {
-  font-size: clamp(36px, 5.5vw, 72px);
+  font-size: clamp(40px, 6vw, 80px);
   font-weight: 700; letter-spacing: -0.02em; line-height: 1;
-  margin-bottom: 56px; color: var(--t-white);
+  margin-bottom: 56px;
+  color: var(--t-green);
   text-shadow:
-    0 0 24px rgba(63,185,80,0.45),
-    0 0 60px rgba(63,185,80,0.18);
+    0 0 28px rgba(63,185,80,0.55),
+    0 0 70px rgba(63,185,80,0.2);
+  opacity: 0; transform: translateY(16px);
+  transition: none;
 }
-.pf-section-title .word { display: block; overflow: hidden; }
-.pf-section-title .char { display: inline-block; transform: translateY(110%); }
 .pf-section-num { display: none; }
 .accent-dot { color: var(--t-green); }
 
@@ -361,13 +362,13 @@ body::after {
 .pf-contact-title {
   font-size: clamp(48px, 7.5vw, 110px);
   font-weight: 800; letter-spacing: -0.03em; line-height: 0.9;
-  margin-bottom: 48px; color: var(--t-white);
+  margin-bottom: 48px; color: var(--t-green);
   text-shadow:
-    0 0 32px rgba(63,185,80,0.5),
+    0 0 32px rgba(63,185,80,0.55),
     0 0 80px rgba(63,185,80,0.2);
+  opacity: 0; transform: translateY(16px);
+  transition: none;
 }
-.pf-contact-title .word { display: block; overflow: hidden; }
-.pf-contact-title .char { display: inline-block; transform: translateY(110%); }
 
 .pf-contact-row {
   display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 32px;

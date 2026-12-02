@@ -1,8 +1,6 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { splitWords, revealChars } from "../../lib/splitText";
-
 gsap.registerPlugin(ScrollTrigger);
 
 const PERMS = ["drwxr-xr-x", "drwxr-xr-x", "drwxr-xr-x"];
@@ -58,13 +56,12 @@ export default function ProjectsSection({ projects }) {
   const titleRef = useRef(null);
 
   useEffect(() => {
-    const chars = splitWords(titleRef.current);
     ScrollTrigger.create({
       trigger: titleRef.current,
       start: "top 82%",
       onEnter: () => {
-        gsap.to(cmdRef.current, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
-        revealChars(chars, { duration: 0.9, stagger: 0.02, delay: 0.1 });
+        gsap.to(cmdRef.current,   { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
+        gsap.to(titleRef.current, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", delay: 0.1 });
       },
       once: true,
     });
@@ -83,7 +80,7 @@ export default function ProjectsSection({ projects }) {
           <span className="t-cmd">ls -la ~/projects/</span>
         </div>
         <h2 className="pf-section-title" ref={titleRef}>
-          Selected work<span className="accent-dot">.</span>
+          <span className="t-comment">// </span>projects
         </h2>
         <div className="pf-projects-list">
           {projects.map((p, i) => (

@@ -1,8 +1,6 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { splitWords, revealChars } from "../../lib/splitText";
-
 gsap.registerPlugin(ScrollTrigger);
 
 export default function ContactSection({ links, onChat }) {
@@ -11,14 +9,13 @@ export default function ContactSection({ links, onChat }) {
   const rowRef   = useRef(null);
 
   useEffect(() => {
-    const chars = splitWords(titleRef.current);
     ScrollTrigger.create({
       trigger: titleRef.current,
       start: "top 82%",
       onEnter: () => {
-        gsap.to(cmdRef.current, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
-        revealChars(chars, { duration: 1.0, stagger: 0.025, delay: 0.1 });
-        gsap.to(rowRef.current, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", delay: 0.5 });
+        gsap.to(cmdRef.current,   { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
+        gsap.to(titleRef.current, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", delay: 0.1 });
+        gsap.to(rowRef.current,   { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", delay: 0.4 });
       },
       once: true,
     });
@@ -37,7 +34,7 @@ export default function ContactSection({ links, onChat }) {
           <span className="t-cmd">echo "Let's connect"</span>
         </div>
         <h2 className="pf-contact-title" ref={titleRef}>
-          Let's talk<span className="accent-dot">.</span>
+          <span style={{ color: "var(--t-comment)", fontWeight: 400 }}>// </span>connect
         </h2>
         <div
           ref={rowRef}
@@ -68,7 +65,7 @@ export default function ContactSection({ links, onChat }) {
         <span>
           <span className="t-comment"># </span>© 2026 Gaurav Jha
         </span>
-        <span className="t-comment">React + Three.js + GSAP</span>
+        <span className="t-comment">React + FastAPI + GSAP</span>
       </footer>
     </section>
   );

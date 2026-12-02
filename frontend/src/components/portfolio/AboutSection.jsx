@@ -1,8 +1,6 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { splitWords, revealChars } from "../../lib/splitText";
-
 gsap.registerPlugin(ScrollTrigger);
 
 const LINKS = [
@@ -21,13 +19,12 @@ export default function AboutSection({ profile }) {
   const linksRef = useRef(null);
 
   useEffect(() => {
-    const chars = splitWords(titleRef.current);
     ScrollTrigger.create({
       trigger: titleRef.current,
       start: "top 82%",
       onEnter: () => {
         gsap.to(cmdRef.current,   { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
-        revealChars(chars,        { duration: 0.9, stagger: 0.02, delay: 0.1 });
+        gsap.to(titleRef.current, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", delay: 0.1 });
         gsap.to(bioRef.current,   { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", delay: 0.3 });
         gsap.to(linksRef.current.children, {
           opacity: 1, y: 0, duration: 0.5, stagger: 0.06, ease: "power3.out", delay: 0.4,
@@ -50,7 +47,7 @@ export default function AboutSection({ profile }) {
           <span className="t-cmd">cat about.txt</span>
         </div>
         <h2 className="pf-section-title" ref={titleRef}>
-          Who I am<span className="accent-dot">.</span>
+          <span className="t-comment">// </span>about
         </h2>
         <div className="pf-about-grid">
           <div
