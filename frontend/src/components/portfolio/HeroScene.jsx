@@ -1,100 +1,181 @@
-import { useRef, useMemo } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { FluidSim } from "./heroFluid.js";
+import { ParticleSim } from "./heroParticles.js";
 
-function IcoSphere({ mouse }) {
-  const meshRef = useRef();
-  const wireRef = useRef();
-
-  useFrame(({ clock }) => {
-    const t = clock.getElapsedTime();
-    if (meshRef.current) {
-      meshRef.current.rotation.x = t * 0.08 + mouse.current.y * 0.4;
-      meshRef.current.rotation.y = t * 0.12 + mouse.current.x * 0.4;
-    }
-    if (wireRef.current) {
-      wireRef.current.rotation.x = -t * 0.05 + mouse.current.y * 0.2;
-      wireRef.current.rotation.y = -t * 0.09 + mouse.current.x * 0.2;
-    }
-  });
-
-  return (
-    <group>
-      {/* inner solid with low opacity */}
-      <mesh ref={meshRef}>
-        <icosahedronGeometry args={[1.6, 2]} />
-        <meshStandardMaterial
-          color="#3BE8F0"
-          wireframe={false}
-          transparent
-          opacity={0.04}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-      {/* outer wireframe */}
-      <mesh ref={wireRef}>
-        <icosahedronGeometry args={[2.0, 2]} />
-        <meshStandardMaterial
-          color="#7C5CFF"
-          wireframe
-          transparent
-          opacity={0.18}
-        />
-      </mesh>
-    </group>
-  );
-}
-
-function Particles() {
-  const count = 180;
-  const positions = useMemo(() => {
-    const arr = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      const r = 3 + Math.random() * 4;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      arr[i * 3]     = r * Math.sin(phi) * Math.cos(theta);
-      arr[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-      arr[i * 3 + 2] = r * Math.cos(phi);
-    }
-    return arr;
-  }, []);
-
-  const ref = useRef();
-  useFrame(({ clock }) => {
-    if (ref.current) ref.current.rotation.y = clock.getElapsedTime() * 0.04;
-  });
-
-  return (
-    <points ref={ref}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-      </bufferGeometry>
-      <pointsMaterial size={0.025} color="#ffffff" transparent opacity={0.4} sizeAttenuation />
-    </points>
-  );
-}
-
-function Scene({ mouse }) {
-  return (
-    <>
-      <ambientLight intensity={0.5} />
-      <pointLight position={[5, 5, 5]} intensity={1} color="#3BE8F0" />
-      <pointLight position={[-5, -3, -5]} intensity={0.6} color="#7C5CFF" />
-      <IcoSphere mouse={mouse} />
-      <Particles />
-    </>
-  );
-}
+const BASE_CAM_POS = new THREE.Vector3(-1.17, 0, 6);
 
 export default function HeroScene({ mouse }) {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    // ── Renderer ────────────────────────────────────────────────────────────
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false });
+    renderer.setClearColor(0x000000, 1);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const DPR = renderer.getPixelRatio();
+
+    // ── Scene + camera ──────────────────────────────────────────────────────
+    const scene  = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(30, canvas.clientWidth / canvas.clientHeight, 0.1, 1000);
+    camera.position.copy(BASE_CAM_POS);
+    camera.lookAt(0, 0, 0);
+
+    // ── Group (holds particle system) — AXON spec §7 ────────────────────────
+    const group = new THREE.Group();
+    group.position.set(0.343, 0.16, -1);
+    group.rotation.set(
+      THREE.MathUtils.degToRad(-28.4),
+      THREE.MathUtils.degToRad(390),
+      THREE.MathUtils.degToRad(4.92)
+    );
+    group.scale.set(5, 5, 6);
+    scene.add(group);
+
+    // ── Simulation systems ───────────────────────────────────────────────────
+    const isMobile = window.innerWidth < 768;
+    const count    = isMobile ? 16384 : 262144;
+    const fluid    = new FluidSim(renderer);
+    const particles = new ParticleSim(renderer, group, count);
+    // Update DPR uniform
+    if (particles._ptMat?.uniforms?.uDPR) {
+      particles._ptMat.uniforms.uDPR.value = DPR;
+    }
+
+    // ── RAF state ────────────────────────────────────────────────────────────
+    const clock = new THREE.Clock();
+    let rafId;
+    let paused = false;
+
+    // ── Gaze camera ──────────────────────────────────────────────────────────
+    const gazeTarget = BASE_CAM_POS.clone();
+
+    // ── Projection-view matrix reused per frame ──────────────────────────────
+    const projViewMat = new THREE.Matrix4();
+
+    function animate() {
+      rafId = requestAnimationFrame(animate);
+      if (paused) return;
+
+      const dt = Math.min(clock.getDelta(), 0.05); // cap spike frames
+
+      // Camera gaze
+      const mx = mouse?.current?.x ?? 0;
+      const my = mouse?.current?.y ?? 0;
+      gazeTarget.set(
+        BASE_CAM_POS.x + mx * -1,
+        BASE_CAM_POS.y + my * 2,
+        BASE_CAM_POS.z
+      );
+      camera.position.lerp(gazeTarget, 0.05);
+      camera.lookAt(0, 0, 0);
+
+      // Fluid step
+      fluid.step(dt);
+
+      // Build projView matrix for particle screen-space projection
+      camera.updateMatrixWorld(true);
+      projViewMat.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+
+      // Update group world matrix
+      group.updateMatrixWorld(true);
+
+      // Particle step
+      particles.step(
+        dt,
+        fluid.velocityTarget.texture,
+        fluid.dyeTarget.texture,
+        group.matrixWorld,
+        projViewMat
+      );
+
+      renderer.setRenderTarget(null);
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // ── Mouse → fluid splat ──────────────────────────────────────────────────
+    let prevMouse = null;
+    let lastSplatTime = 0;
+
+    function onPointerMove(e) {
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      const curr = { x: clientX / w, y: 1 - clientY / h };
+      const now  = performance.now();
+
+      if (prevMouse) {
+        const dx  = clientX - prevMouse.px;
+        const dy  = clientY - prevMouse.py;
+        const len = Math.sqrt(dx * dx + dy * dy);
+
+        if (len > 0.01) {
+          const timeSinceLast = now - lastSplatTime;
+          const startX = timeSinceLast > 50 ? curr.x : prevMouse.x;
+          const startY = timeSinceLast > 50 ? curr.y : prevMouse.y;
+
+          const radius = Math.min(Math.max(len / 5, 0), 1) * 60 * 0.6 * (isMobile ? 0.8 : 1);
+          const mult   = Math.min(Math.max(len / 15, 0), 1) * 10;
+
+          fluid.splat(startX, startY, (dx / w) * mult, (dy / h) * mult, radius / 200);
+          lastSplatTime = now;
+        }
+      }
+
+      prevMouse = { x: curr.x, y: curr.y, px: clientX, py: clientY };
+
+      // Update mouse ref for camera gaze (NDC)
+      if (mouse?.current) {
+        mouse.current.x = (clientX / w) * 2 - 1;
+        mouse.current.y = -(clientY / h) * 2 + 1;
+      }
+    }
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("touchmove",   onPointerMove, { passive: true });
+
+    // ── Resize ───────────────────────────────────────────────────────────────
+    function resize() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas.parentElement ?? canvas);
+
+    // ── IntersectionObserver — pause RAF when hero off screen ───────────────
+    const io = new IntersectionObserver(
+      ([entry]) => { paused = !entry.isIntersecting; },
+      { threshold: 0 }
+    );
+    io.observe(canvas.parentElement ?? canvas);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+      io.disconnect();
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("touchmove",   onPointerMove);
+      fluid.dispose();
+      particles.dispose();
+      renderer.dispose();
+    };
+  }, []);
+
   return (
-    <Canvas
-      className="pf-hero-canvas"
-      camera={{ position: [0, 0, 6], fov: 50 }}
-      gl={{ antialias: true, alpha: true }}
-    >
-      <Scene mouse={mouse} />
-    </Canvas>
+    <canvas
+      ref={canvasRef}
+      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0 }}
+    />
   );
 }
