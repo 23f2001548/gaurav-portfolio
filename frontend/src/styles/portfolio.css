@@ -446,13 +446,18 @@ body::after {
   border: 1px solid rgba(63,185,80,0.35);
   cursor: none; display: flex; align-items: center; justify-content: center;
   animation: fab-breathe 3s ease-in-out infinite;
-  transition: background 0.15s;
+  transition: background 0.15s, opacity 0.2s, transform 0.2s;
 }
 @keyframes fab-breathe {
   0%, 100% { box-shadow: 0 0 16px rgba(63,185,80,0.12); }
   50%       { box-shadow: 0 0 32px rgba(63,185,80,0.28); }
 }
 .pf-fab:hover { background: rgba(63,185,80,0.18); }
+.pf-fab--hidden {
+  opacity: 0; pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 0.2s, transform 0.2s !important;
+}
 .pf-fab svg { width: 18px; height: 18px; color: var(--t-green); }
 .pf-fab-label {
   position: absolute; right: 54px; top: 50%; transform: translateY(-50%);
@@ -495,7 +500,34 @@ body::after {
   transition: color 0.15s;
 }
 .pf-modal-close:hover { color: var(--t-text); }
-.pf-modal-body { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+.pf-modal-body {
+  flex: 1; overflow: hidden; display: flex; flex-direction: column;
+  /* Replace cyan-purple-pink gradient with solid terminal green */
+  --accent-gradient: var(--t-green);
+  --on-accent: #0c0c0c;
+  --radius-bubble: 2px;
+  --radius-bubble-tail: 2px;
+  --radius-chip: 2px;
+}
+/* Orb: solid green ring instead of gradient */
+.pf-modal-body .core-orb {
+  background: none;
+  border: 2px solid var(--t-green);
+  box-shadow: 0 0 10px rgba(63,185,80,0.4);
+  animation: none;
+}
+/* User bubbles: dark green surface */
+.pf-modal-body .bubble--user {
+  background: rgba(63,185,80,0.14);
+  color: var(--t-green);
+  border: 1px solid rgba(63,185,80,0.3);
+}
+/* Suggestion chips: terminal style */
+.pf-modal-body .chip {
+  border-radius: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
 
 /* ─── Responsive ─────────────────────────────────────────────────────────── */
 @media (max-width: 768px) {

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import ChatWindow from "../ChatWindow";
 
@@ -14,8 +15,25 @@ function RobotIcon() {
 }
 
 export function ChatFAB({ onClick }) {
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    const footer = document.querySelector(".pf-footer");
+    if (!footer) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setHidden(entry.isIntersecting),
+      { threshold: 0 }
+    );
+    obs.observe(footer);
+    return () => obs.disconnect();
+  }, []);
+
   return (
-    <button className="pf-fab" onClick={onClick} aria-label="Open chat">
+    <button
+      className={`pf-fab${hidden ? " pf-fab--hidden" : ""}`}
+      onClick={onClick}
+      aria-label="Open chat"
+    >
       <span className="pf-fab-label">Ask me anything</span>
       <RobotIcon />
     </button>
