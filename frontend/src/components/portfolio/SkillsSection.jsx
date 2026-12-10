@@ -1,27 +1,27 @@
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-gsap.registerPlugin(ScrollTrigger);
+import { useState } from "react";
+import NotebookCell from "./NotebookCell";
 
 const GROUP_LABELS = {
-  languages:        "Languages",
-  data_science_ml:  "Data Science & ML",
-  web_development:  "Web Dev",
-  databases_backend:"Databases",
-  tools:            "Tools",
+  data_science_ml:   "AI / ML & Data Science",
+  languages:         "Languages",
+  web_development:   "Web Development",
+  databases_backend: "Databases & Backend",
+  tools:             "Tooling & Infra",
 };
 
 function Marquee({ items, reverse }) {
-  const doubled = [...items, ...items, ...items, ...items];
+  if (!items.length) return null;
+  const repeated = [...items, ...items];
   return (
-    <div className="pf-skills-marquee-wrap">
-      <div className="pf-skills-marquee">
+    <div className="nb-marquee-wrap" aria-hidden="true">
+      <div className="nb-marquee">
         <div
-          className="pf-skills-track"
-          style={{ animationDirection: reverse ? "reverse" : "normal" }}
+          className={`nb-marquee-track${reverse ? " nb-marquee-track--reverse" : ""}`}
         >
-          {doubled.map((item, i) => (
-            <span key={i} className="pf-skill-item">{item}</span>
+          {repeated.map((item, i) => (
+            <span key={i} className="nb-marquee-item">
+              {item}
+            </span>
           ))}
         </div>
       </div>
@@ -29,59 +29,86 @@ function Marquee({ items, reverse }) {
   );
 }
 
-export default function SkillsSection({ skills }) {
-  const cmdRef   = useRef(null);
-  const titleRef = useRef(null);
-  const gridRef  = useRef(null);
+export default function SkillsSection({ skills = {} }) {
+  const [selectedGroup, setSelectedGroup] = useState("all");
 
-  const allSkills = Object.values(skills).flat();
+  const entries = Object.entries(skills);
+  const allSkills = entries.flatMap(([, list]) => list);
   const half = Math.ceil(allSkills.length / 2);
 
-  useEffect(() => {
-    ScrollTrigger.create({
-      trigger: titleRef.current,
-      start: "top 82%",
-      onEnter: () => {
-        gsap.to(cmdRef.current,   { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
-        gsap.to(titleRef.current, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", delay: 0.1 });
-        gsap.to(gridRef.current.children, {
-          opacity: 1, y: 0, duration: 0.5, stagger: 0.06, ease: "power3.out", delay: 0.3,
-        });
-      },
-      once: true,
-    });
-  }, []);
+  const visibleEntries =
+    selectedGroup === "all"
+      ? entries
+      : entries.filter(([key]) => key === selectedGroup);
 
   return (
-    <section id="skills">
-      <div className="pf-section" style={{ paddingBottom: 60 }}>
-        <div className="pf-section-cmd" ref={cmdRef}>
-          <span className="t-user">gaurav</span>
-          <span className="t-at">@</span>
-          <span className="t-host">iitm</span>
-          <span className="t-sep">:</span>
-          <span className="t-path">~</span>
-          <span className="t-dollar"> $ </span>
-          <span className="t-cmd">pip list --format=columns</span>
+    <section id="skills" className="nb-section">
+      <NotebookCell
+        id="04-skills"
+        initialCount={4}
+        initialDurationMs={31}
+        filename="04_environment_stack.py"
+        badge={`${allSkills.length} packages · cuda/cpu`}
+        codeLines={[
+          `env = inspect_environment(groups=${entries.length})`,
+          `env.summary(highlight=["PyTorch", "TensorFlow", "Scikit-learn", "Python"])`,
+        ]}
+        rawData={skills}
+      >
+        <div className="nb-skills-head">
+          <div>
+            <h2 className="nb-section-heading">ML &amp; engineering stack</h2>
+            <p className="nb-section-sub">
+              Filter by layer to inspect frameworks, languages, and production backend tools.
+            </p>
+          </div>
+
+          <div className="nb-filter-row" role="group" aria-label="Filter skill categories">
+            <button
+              type="button"
+              className={`nb-filter-btn${selectedGroup === "all" ? " is-active" : ""}`}
+              onClick={() => setSelectedGroup("all")}
+              aria-pressed={selectedGroup === "all"}
+            >
+              All ({allSkills.length})
+            </button>
+            {entries.map(([key, tags]) => (
+              <button
+                key={key}
+                type="button"
+                className={`nb-filter-btn${selectedGroup === key ? " is-active" : ""}`}
+                onClick={() => setSelectedGroup(key)}
+                aria-pressed={selectedGroup === key}
+              >
+                {GROUP_LABELS[key] ?? key} ({tags.length})
+              </button>
+            ))}
+          </div>
         </div>
-        <h2 className="pf-section-title" ref={titleRef}>
-          <span className="t-comment">// </span>skills
-        </h2>
-      </div>
-      <Marquee items={allSkills.slice(0, half)} reverse={false} />
-      <Marquee items={allSkills.slice(half)}    reverse={true} />
-      <div className="pf-section" style={{ paddingTop: 60 }}>
-        <div ref={gridRef} className="pf-skills-grid">
-          {Object.entries(skills).map(([key, tags]) => (
-            <div key={key} className="pf-skill-cell">
-              <p className="pf-skill-cell-name">{GROUP_LABELS[key] ?? key}</p>
-              <div className="pf-skill-tags">
-                {tags.map(t => <span key={t} className="pf-skill-tag">{t}</span>)}
+
+        <div className="nb-marquee-band">
+          <Marquee items={allSkills.slice(0, half)} reverse={false} />
+          <Marquee items={allSkills.slice(half)} reverse={true} />
+        </div>
+
+        <div className="nb-skills-grid" data-group-count={visibleEntries.length}>
+          {visibleEntries.map(([key, tags]) => (
+            <div key={key} className="nb-skill-group">
+              <div className="nb-skill-group-head">
+                <h3 className="nb-skill-group-title">{GROUP_LABELS[key] ?? key}</h3>
+                <span className="nb-skill-group-count">{tags.length}</span>
+              </div>
+              <div className="nb-skill-tags">
+                {tags.map((t) => (
+                  <span key={t} className="nb-skill-tag">
+                    {t}
+                  </span>
+                ))}
               </div>
             </div>
           ))}
         </div>
-      </div>
+      </NotebookCell>
     </section>
   );
 }

@@ -1,93 +1,126 @@
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-gsap.registerPlugin(ScrollTrigger);
+import NotebookCell from "./NotebookCell";
 
-const PERMS = ["drwxr-xr-x", "drwxr-xr-x", "drwxr-xr-x"];
+function inferDomain(project) {
+  const haystack = `${project.description ?? ""} ${(project.tech ?? []).join(" ")}`.toLowerCase();
+  if (/pytorch|deberta|transformers|nlp|kaggle/.test(haystack)) {
+    return "Deep Learning · NLP";
+  }
+  if (/celery|redis|flask/.test(haystack)) {
+    return "Full-Stack · Async Workers";
+  }
+  return "Web App · Tooling";
+}
 
-function ProjectItem({ project, index }) {
-  const ref = useRef(null);
+function hasModelBenchmark(project) {
+  return (project.highlights ?? []).some((h) => /deberta|bilstm|tf-idf|0\.75644/i.test(h));
+}
 
-  useEffect(() => {
-    gsap.to(ref.current, {
-      opacity: 1, y: 0, duration: 0.6, ease: "power3.out",
-      scrollTrigger: { trigger: ref.current, start: "top 86%", once: true },
-    });
-  }, []);
+function ProjectRunCard({ project, index }) {
+  const domain = inferDomain(project);
+  const benchmarked = hasModelBenchmark(project);
+  const links = project.links ?? {};
 
   return (
-    <div ref={ref} className="pf-project-item">
-      <div className="pf-project-ls">
-        <span className="pf-project-perms">{PERMS[index % PERMS.length]}</span>
-        <span className="pf-project-num">0{index + 1}</span>
-        <span className="t-comment">gaurav  iitm</span>
-      </div>
-      <h3 className="pf-project-name">{project.name}</h3>
-      <p className="pf-project-desc">{project.description}</p>
-      <ul className="pf-project-highlights">
-        {project.highlights.map((h, i) => <li key={i}>{h}</li>)}
-      </ul>
-      <div className="pf-project-tech">
-        {project.tech.map(t => <span key={t}>{t}</span>)}
-      </div>
-      <div className="pf-project-links">
-        {project.links.github && (
-          <a href={project.links.github} target="_blank" rel="noreferrer" className="pf-project-link">
-            github ↗
-          </a>
-        )}
-        {project.links.live && (
-          <a href={project.links.live} target="_blank" rel="noreferrer" className="pf-project-link">
-            live ↗
-          </a>
-        )}
-        {project.links.model && (
-          <a href={project.links.model} target="_blank" rel="noreferrer" className="pf-project-link">
-            model ↗
-          </a>
+    <article className="nb-exp-card">
+      <div className="nb-exp-header">
+        <div className="nb-exp-id-wrap">
+          <span className="nb-exp-id">EXP-{String(index + 1).padStart(2, "0")}</span>
+          <span className="nb-exp-domain">{domain}</span>
+        </div>
+        {benchmarked && (
+          <span className="nb-exp-metric">Kaggle 0.75644</span>
         )}
       </div>
-    </div>
+
+      <h3 className="nb-exp-title">{project.name}</h3>
+      <p className="nb-exp-desc">{project.description}</p>
+
+      {benchmarked && (
+        <div className="nb-benchmark-strip" aria-label="Model comparison pipeline">
+          <span className="nb-bench-step">
+            <span className="nb-bench-stage">Baseline</span>
+            <span className="nb-bench-name">TF-IDF + LogReg</span>
+          </span>
+          <span className="nb-bench-sep" aria-hidden="true">›</span>
+          <span className="nb-bench-step">
+            <span className="nb-bench-stage">Sequence</span>
+            <span className="nb-bench-name">BiLSTM (scratch)</span>
+          </span>
+          <span className="nb-bench-sep" aria-hidden="true">›</span>
+          <span className="nb-bench-step nb-bench-step--best">
+            <span className="nb-bench-stage">Best · 0.75644</span>
+            <span className="nb-bench-name">DeBERTa-v3-base</span>
+          </span>
+        </div>
+      )}
+
+      {project.highlights?.length > 0 && (
+        <ul className="nb-exp-highlights">
+          {project.highlights.map((h, i) => (
+            <li key={i}>{h}</li>
+          ))}
+        </ul>
+      )}
+
+      <div className="nb-exp-footer">
+        <div className="nb-exp-tech">
+          {(project.tech ?? []).map((t) => (
+            <span key={t} className="nb-tech-chip">
+              {t}
+            </span>
+          ))}
+        </div>
+
+        <div className="nb-exp-links">
+          {links.github && (
+            <a href={links.github} target="_blank" rel="noreferrer" className="nb-exp-link">
+              GitHub ↗
+            </a>
+          )}
+          {links.live && (
+            <a href={links.live} target="_blank" rel="noreferrer" className="nb-exp-link">
+              Live Demo ↗
+            </a>
+          )}
+          {links.model && (
+            <a href={links.model} target="_blank" rel="noreferrer" className="nb-exp-link nb-exp-link--model">
+              Model Weights ↗
+            </a>
+          )}
+        </div>
+      </div>
+    </article>
   );
 }
 
-export default function ProjectsSection({ projects }) {
-  const cmdRef   = useRef(null);
-  const titleRef = useRef(null);
-
-  useEffect(() => {
-    ScrollTrigger.create({
-      trigger: titleRef.current,
-      start: "top 82%",
-      onEnter: () => {
-        gsap.to(cmdRef.current,   { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
-        gsap.to(titleRef.current, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", delay: 0.1 });
-      },
-      once: true,
-    });
-  }, []);
-
+export default function ProjectsSection({ projects = [] }) {
   return (
-    <section id="projects">
-      <div className="pf-section">
-        <div className="pf-section-cmd" ref={cmdRef}>
-          <span className="t-user">gaurav</span>
-          <span className="t-at">@</span>
-          <span className="t-host">iitm</span>
-          <span className="t-sep">:</span>
-          <span className="t-path">~</span>
-          <span className="t-dollar"> $ </span>
-          <span className="t-cmd">ls -la ~/projects/</span>
+    <section id="projects" className="nb-section">
+      <NotebookCell
+        id="03-projects"
+        initialCount={3}
+        initialDurationMs={128}
+        filename="03_model_experiments.py"
+        badge={`${projects.length} experiments · verified`}
+        codeLines={[
+          `experiments = registry.list(ordered=True)`,
+          `for exp in experiments: exp.log_metrics_and_artifacts()`,
+        ]}
+        rawData={projects}
+      >
+        <div className="nb-section-header">
+          <h2 className="nb-section-heading">Experiments &amp; deployed systems</h2>
+          <p className="nb-section-sub">
+            Model comparisons, competition pipelines, and production web applications.
+          </p>
         </div>
-        <h2 className="pf-section-title" ref={titleRef}>
-          <span className="t-comment">// </span>projects
-        </h2>
-        <div className="pf-projects-list">
+
+        <div className="nb-exp-grid">
           {projects.map((p, i) => (
-            <ProjectItem key={p.name} project={p} index={i} />
+            <ProjectRunCard key={p.name} project={p} index={i} />
           ))}
         </div>
-      </div>
+      </NotebookCell>
     </section>
   );
 }

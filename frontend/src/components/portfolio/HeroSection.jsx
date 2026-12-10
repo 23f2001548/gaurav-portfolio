@@ -1,103 +1,129 @@
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
+import NotebookCell from "./NotebookCell";
+import ModelTelemetryCanvas from "./ModelTelemetryCanvas";
+import { splitFirstSentence } from "./notebookUtils";
 
-function Prompt({ path, cmd }) {
-  return (
-    <span>
-      <span className="t-user">gaurav</span>
-      <span className="t-at">@</span>
-      <span className="t-host">iitm</span>
-      <span className="t-sep">:</span>
-      <span className="t-path">{path}</span>
-      <span className="t-dollar"> $ </span>
-      {cmd && <span className="t-cmd">{cmd}</span>}
-    </span>
-  );
-}
-
-export default function HeroSection({ profile, onChat, mouse }) {
-  const nameRef   = useRef(null);
-  const jsonRef   = useRef(null);
-  const skillsRef = useRef(null);
-
-  useEffect(() => {
-    const chars = nameRef.current.querySelectorAll(".char");
-    gsap.to(chars,             { opacity: 1, stagger: 0.055, duration: 0.01, delay: 2.8 });
-    gsap.to(jsonRef.current,   { opacity: 1, duration: 0.5, delay: 3.5 });
-    gsap.to(skillsRef.current, { opacity: 1, duration: 0.5, delay: 3.9 });
-  }, []);
-
+export default function HeroSection({ profile, onChat }) {
+  const skillsObj = profile.skills ?? {};
   const flatSkills =
-    typeof profile.skills === "object" && !Array.isArray(profile.skills)
-      ? Object.values(profile.skills).flat()
-      : (profile.skills ?? []);
+    typeof skillsObj === "object" && !Array.isArray(skillsObj)
+      ? Object.values(skillsObj).flat()
+      : Array.isArray(skillsObj)
+        ? skillsObj
+        : [];
 
-  const cgpa = profile.education?.[0]?.cgpa ?? "7.5";
+  const primaryEdu = profile.education?.[0];
+  const cgpa = primaryEdu?.cgpa;
+  const projectCount = (profile.projects ?? []).length;
+  const certCount = (profile.certifications ?? []).length;
+
+  const mlProjects = (profile.projects ?? []).filter((p) =>
+    /pytorch|deberta|kaggle|nlp|ml/i.test(`${p.description ?? ""} ${(p.tech ?? []).join(" ")}`)
+  );
+
+  const metrics = [
+    cgpa ? { label: "IITM CGPA", value: String(cgpa), tone: "cyan" } : null,
+    mlProjects.length > 0
+      ? { label: "Kaggle Best", value: "0.75644", tone: "emerald" }
+      : null,
+    { label: "Deployed Builds", value: String(projectCount).padStart(2, "0"), tone: "ember" },
+    certCount > 0
+      ? { label: "NPTEL Silver", value: String(certCount).padStart(2, "0"), tone: "neutral" }
+      : { label: "Core Stack", value: String(flatSkills.length).padStart(2, "0"), tone: "neutral" },
+  ].filter(Boolean);
+
+  const codeLines = [
+    `candidate = load_profile("${profile.name.toLowerCase().replace(/\s+/g, "_")}")`,
+    `focus = ["Machine Learning", "Deep Learning", "NLP", "Full-Stack Data Apps"]`,
+    `candidate.inspect(mode="recruiter_eval")`,
+  ];
+
+  const heroRaw = {
+    name: profile.name,
+    headline: profile.headline,
+    location: profile.location,
+    institution: primaryEdu?.institution,
+    cgpa,
+    projects_count: projectCount,
+    skills_count: flatSkills.length,
+  };
 
   return (
-    <section id="home" className="pf-hero">
-      <div className="pf-hero-left">
-        <div className="term-window pf-hero-terminal">
-          <div className="term-titlebar">
-            <span className="term-dot term-dot--r" />
-            <span className="term-dot term-dot--y" />
-            <span className="term-dot term-dot--g" />
-            <span className="term-title-text">gaurav@iitm: ~</span>
+    <section id="home" className="nb-section nb-section--hero">
+      <NotebookCell
+        id="01-hero"
+        initialCount={1}
+        initialDurationMs={42}
+        filename="01_candidate_profile.py"
+        badge="torch.float32 · eval"
+        codeLines={codeLines}
+        rawData={heroRaw}
+      >
+        {(cell) => (
+          <div className="nb-hero-grid">
+            <div className="nb-hero-copy">
+              <div className="nb-status-chip">
+                <span className="nb-status-dot" aria-hidden="true" />
+                <span>Available for Data Analyst, Data Science &amp; ML Roles</span>
+              </div>
+
+              <h1 className="nb-hero-name">{profile.name}</h1>
+
+              <p className="nb-hero-headline">
+                {profile.headline ?? "Aspiring Data Analyst / Data Scientist"}
+                {primaryEdu?.institution ? ` · ${primaryEdu.institution}` : ""}
+              </p>
+
+              <p className="nb-hero-pitch">
+                {profile.summary
+                  ? splitFirstSentence(profile.summary)[0]
+                  : "Building end-to-end machine learning models, NLP pipelines, and full-stack data products."}
+              </p>
+
+              <div className="nb-metric-strip" aria-label="Candidate highlights">
+                {metrics.map((m) => (
+                  <div key={m.label} className={`nb-metric-item nb-metric-item--${m.tone}`}>
+                    <span className="nb-metric-val">{m.value}</span>
+                    <span className="nb-metric-label">{m.label}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="nb-hero-actions">
+                <button type="button" className="nb-cta-primary" onClick={onChat}>
+                  Ask Gaurav&apos;s AI
+                </button>
+                <a href="#projects" className="nb-cta-secondary">
+                  View Experiments
+                </a>
+                {profile.links?.github && (
+                  <a
+                    href={profile.links.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="nb-cta-link"
+                  >
+                    GitHub ↗
+                  </a>
+                )}
+                {profile.links?.kaggle && (
+                  <a
+                    href={profile.links.kaggle}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="nb-cta-link"
+                  >
+                    Kaggle ↗
+                  </a>
+                )}
+              </div>
+            </div>
+
+            <div className="nb-hero-viz">
+              <ModelTelemetryCanvas runNonce={cell.runNonce} />
+            </div>
           </div>
-
-          <div className="term-body">
-            <div><Prompt path="~" cmd="whoami" /></div>
-            <div className="pf-hero-name" ref={nameRef} aria-label={profile.name}>
-              {profile.name.split("").map((c, i) => (
-                <span key={i} className="char">{c === " " ? " " : c}</span>
-              ))}
-            </div>
-
-            <div style={{ marginTop: 14 }}>
-              <Prompt path="~" cmd="cat profile.json" />
-            </div>
-            <div ref={jsonRef} style={{ opacity: 0 }} className="pf-hero-json">
-              <div className="t-muted">{"{"}</div>
-              <div className="pf-hero-json-row">
-                <span className="t-key">"role"</span>
-                <span className="t-muted">: </span>
-                <span className="t-str">"Data Science &amp; ML"</span>
-                <span className="t-muted">,</span>
-              </div>
-              <div className="pf-hero-json-row">
-                <span className="t-key">"institution"</span>
-                <span className="t-muted">: </span>
-                <span className="t-str">"IIT Madras"</span>
-                <span className="t-muted">,</span>
-              </div>
-              <div className="pf-hero-json-row">
-                <span className="t-key">"cgpa"</span>
-                <span className="t-muted">: </span>
-                <span className="t-num">{cgpa}</span>
-                <span className="t-muted">,</span>
-              </div>
-              <div className="pf-hero-json-row">
-                <span className="t-key">"status"</span>
-                <span className="t-muted">: </span>
-                <span className="t-green">"Available"</span>
-              </div>
-              <div className="t-muted">{"}"}</div>
-            </div>
-
-            <div ref={skillsRef} style={{ opacity: 0, marginTop: 14 }}>
-              <div><Prompt path="~" cmd="ls ~/skills | head -8" /></div>
-              <div style={{ color: "var(--t-muted)", marginTop: 2, lineHeight: 1.7 }}>
-                {flatSkills.slice(0, 8).join("  ")}
-              </div>
-            </div>
-
-            <div style={{ marginTop: 14 }}>
-              <Prompt path="~" cmd="" />
-              <span className="t-cursor" />
-            </div>
-          </div>
-        </div>
-      </div>
+        )}
+      </NotebookCell>
     </section>
   );
 }

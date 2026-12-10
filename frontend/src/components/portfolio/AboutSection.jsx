@@ -1,94 +1,71 @@
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-gsap.registerPlugin(ScrollTrigger);
+import NotebookCell from "./NotebookCell";
+import { splitFirstSentence } from "./notebookUtils";
 
 const LINKS = [
-  { key: "linkedin",     label: "LinkedIn" },
-  { key: "github",       label: "GitHub" },
-  { key: "kaggle",       label: "Kaggle" },
-  { key: "leetcode",     label: "LeetCode" },
-  { key: "geeksforgeeks",label: "GeeksForGeeks" },
-  { key: "email",        label: "Email", isEmail: true },
+  { key: "linkedin",      label: "LinkedIn",      tag: "profile" },
+  { key: "github",        label: "GitHub",        tag: "repositories" },
+  { key: "kaggle",        label: "Kaggle",        tag: "competitions" },
+  { key: "leetcode",      label: "LeetCode",      tag: "algorithms" },
+  { key: "geeksforgeeks", label: "GeeksForGeeks", tag: "practice" },
+  { key: "email",         label: "Email",         tag: "direct", isEmail: true },
 ];
 
 export default function AboutSection({ profile }) {
-  const cmdRef   = useRef(null);
-  const titleRef = useRef(null);
-  const bioRef   = useRef(null);
-  const linksRef = useRef(null);
+  const summary = profile.summary ?? "";
+  const [lead, rest] = splitFirstSentence(summary);
 
-  useEffect(() => {
-    ScrollTrigger.create({
-      trigger: titleRef.current,
-      start: "top 82%",
-      onEnter: () => {
-        gsap.to(cmdRef.current,   { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
-        gsap.to(titleRef.current, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", delay: 0.1 });
-        gsap.to(bioRef.current,   { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", delay: 0.3 });
-        gsap.to(linksRef.current.children, {
-          opacity: 1, y: 0, duration: 0.5, stagger: 0.06, ease: "power3.out", delay: 0.4,
-        });
-      },
-      once: true,
-    });
-  }, []);
+  const links = profile.links ?? {};
 
   return (
-    <section id="about">
-      <div className="pf-section">
-        <div className="pf-section-cmd" ref={cmdRef}>
-          <span className="t-user">gaurav</span>
-          <span className="t-at">@</span>
-          <span className="t-host">iitm</span>
-          <span className="t-sep">:</span>
-          <span className="t-path">~</span>
-          <span className="t-dollar"> $ </span>
-          <span className="t-cmd">cat about.txt</span>
-        </div>
-        <h2 className="pf-section-title" ref={titleRef}>
-          <span className="t-comment">// </span>about
-        </h2>
-        <div className="pf-about-grid">
-          <div
-            ref={bioRef}
-            style={{ opacity: 0, transform: "translateY(20px)" }}
-          >
-            <div className="pf-about-file">
-              <div className="pf-about-file-header">
-                <span className="t-path">~/about.txt</span>
-                <span>readonly</span>
-              </div>
-              <p className="pf-about-bio">
-                <strong>{profile.summary.split(".")[0]}.</strong>
-                {profile.summary.slice(profile.summary.indexOf(".") + 1)}
-              </p>
-            </div>
+    <section id="about" className="nb-section">
+      <NotebookCell
+        id="02-about"
+        initialCount={2}
+        initialDurationMs={14}
+        filename="02_research_summary.md"
+        cellType="markdown"
+        badge="markdown · summary"
+        codeLines={[
+          `# Research & Engineering Summary`,
+          `> ${profile.headline ?? "Data Science & ML"} · ${profile.location ?? "India"}`,
+        ]}
+        rawData={{ summary, location: profile.location, links }}
+      >
+        <div className="nb-about-grid">
+          <div className="nb-about-prose">
+            <h2 className="nb-section-heading">Background &amp; engineering focus</h2>
+            <p className="nb-about-lead">{lead}</p>
+            {rest && <p className="nb-about-body">{rest}</p>}
           </div>
 
-          <div ref={linksRef} className="pf-about-links">
-            {LINKS.map(({ key, label, isEmail }) => {
-              const href = isEmail ? `mailto:${profile.links[key]}` : profile.links[key];
-              return (
-                <a
-                  key={key}
-                  href={href}
-                  target={isEmail ? undefined : "_blank"}
-                  rel="noreferrer"
-                  className="pf-about-link"
-                  style={{ opacity: 0, transform: "translateY(14px)" }}
-                >
-                  <span>
-                    <span className="t-comment">→ </span>
-                    {label}
-                  </span>
-                  <span className="pf-about-link-arrow">↗</span>
-                </a>
-              );
-            })}
+          <div className="nb-endpoints">
+            <div className="nb-endpoints-head">
+              <span>Verified profiles</span>
+              <span className="nb-endpoints-count">{Object.keys(links).length} endpoints</span>
+            </div>
+            <div className="nb-endpoints-list">
+              {LINKS.filter(({ key }) => Boolean(links[key])).map(({ key, label, tag, isEmail }) => {
+                const href = isEmail ? `mailto:${links[key]}` : links[key];
+                return (
+                  <a
+                    key={key}
+                    href={href}
+                    target={isEmail ? undefined : "_blank"}
+                    rel={isEmail ? undefined : "noreferrer"}
+                    className="nb-endpoint-row"
+                  >
+                    <span className="nb-endpoint-name">{label}</span>
+                    <span className="nb-endpoint-meta">
+                      <span className="nb-endpoint-tag">{tag}</span>
+                      <span className="nb-endpoint-arrow" aria-hidden="true">↗</span>
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>
+      </NotebookCell>
     </section>
   );
 }

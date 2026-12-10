@@ -1,102 +1,72 @@
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-gsap.registerPlugin(ScrollTrigger);
+import NotebookCell from "./NotebookCell";
 
-export default function EducationSection({ education, certifications }) {
-  const cmdRef   = useRef(null);
-  const titleRef = useRef(null);
-  const listRef  = useRef(null);
-  const certsRef = useRef(null);
-
-  useEffect(() => {
-    ScrollTrigger.create({
-      trigger: titleRef.current,
-      start: "top 82%",
-      onEnter: () => {
-        gsap.to(cmdRef.current,   { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
-        gsap.to(titleRef.current, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", delay: 0.1 });
-        gsap.to(listRef.current.children, {
-          opacity: 1, y: 0, duration: 0.6, stagger: 0.1, ease: "power3.out", delay: 0.3,
-        });
-      },
-      once: true,
-    });
-    if (certsRef.current) {
-      gsap.to(certsRef.current.children, {
-        opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power3.out",
-        scrollTrigger: { trigger: certsRef.current, start: "top 84%", once: true },
-      });
-    }
-  }, []);
-
+export default function EducationSection({ education = [], certifications = [] }) {
   return (
-    <section id="education">
-      <div className="pf-section">
-        <div className="pf-section-cmd" ref={cmdRef}>
-          <span className="t-user">gaurav</span>
-          <span className="t-at">@</span>
-          <span className="t-host">iitm</span>
-          <span className="t-sep">:</span>
-          <span className="t-path">~</span>
-          <span className="t-dollar"> $ </span>
-          <span className="t-cmd">cat education.md</span>
+    <section id="education" className="nb-section">
+      <NotebookCell
+        id="05-education"
+        initialCount={5}
+        initialDurationMs={19}
+        filename="05_academic_credentials.py"
+        badge="iitm · nptel"
+        codeLines={[
+          `degree = load_academic_record("IIT Madras")`,
+          `certs = verify_nptel_credentials(count=${certifications.length})`,
+        ]}
+        rawData={{ education, certifications }}
+      >
+        <div className="nb-section-header">
+          <h2 className="nb-section-heading">Academic foundation &amp; certifications</h2>
+          <p className="nb-section-sub">
+            Formal coursework in machine learning, deep learning, statistics, and systems.
+          </p>
         </div>
-        <h2 className="pf-section-title" ref={titleRef}>
-          <span className="t-comment">// </span>education
-        </h2>
 
-        <div ref={listRef} className="pf-timeline">
+        <div className="nb-edu-list">
           {education.map((edu, i) => (
-            <div key={i} className="pf-timeline-item">
-              <span className="pf-timeline-year">{edu.period}</span>
-              <div>
-                <h3 className="pf-timeline-title">{edu.degree}</h3>
-                <p className="pf-timeline-sub">
-                  {edu.institution}{edu.cgpa ? ` — CGPA ${edu.cgpa}` : ""}
-                </p>
-                {edu.coursework && (
-                  <div className="pf-timeline-tags">
-                    {edu.coursework.map(c => (
-                      <span key={c} className="pf-timeline-tag">{c}</span>
-                    ))}
-                  </div>
-                )}
+            <div key={i} className="nb-edu-card">
+              <div className="nb-edu-top">
+                <div>
+                  <h3 className="nb-edu-degree">{edu.degree}</h3>
+                  <p className="nb-edu-inst">{edu.institution}</p>
+                </div>
+                <div className="nb-edu-badges">
+                  <span className="nb-edu-period">{edu.period}</span>
+                  {edu.cgpa && <span className="nb-edu-cgpa">CGPA {edu.cgpa}</span>}
+                </div>
               </div>
+
+              {edu.coursework?.length > 0 && (
+                <div className="nb-coursework">
+                  {edu.coursework.map((c) => (
+                    <span key={c} className="nb-course-chip">
+                      {c}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           ))}
         </div>
 
-        {certifications?.length > 0 && (
-          <>
-            <div
-              style={{
-                marginTop: 72, marginBottom: 16,
-                fontSize: 12, color: "var(--t-comment)",
-              }}
-            >
-              <span className="t-user">gaurav</span>
-              <span className="t-at">@</span>
-              <span className="t-host">iitm</span>
-              <span className="t-sep">:</span>
-              <span className="t-path">~</span>
-              <span className="t-dollar"> $ </span>
-              <span className="t-cmd">ls ~/certifications/</span>
-            </div>
-            <div ref={certsRef} className="pf-certs-grid">
+        {certifications.length > 0 && (
+          <div className="nb-certs-block">
+            <h3 className="nb-certs-heading">NPTEL Honours &amp; Certifications</h3>
+            <div className="nb-certs-grid">
               {certifications.map((cert, i) => (
-                <div key={i} className="pf-cert-card">
-                  <div className="pf-cert-card-inner">
-                    <p className="pf-cert-title">{cert.title}</p>
-                    <p className="pf-cert-issuer">{cert.issuer} · {cert.issued}</p>
-                    <span className="pf-cert-grade">{cert.grade}</span>
+                <div key={i} className="nb-cert-card">
+                  <div className="nb-cert-top">
+                    <span className="nb-cert-grade">{cert.grade}</span>
+                    <span className="nb-cert-date">{cert.issued}</span>
                   </div>
+                  <p className="nb-cert-title">{cert.title}</p>
+                  <p className="nb-cert-issuer">{cert.issuer}</p>
                 </div>
               ))}
             </div>
-          </>
+          </div>
         )}
-      </div>
+      </NotebookCell>
     </section>
   );
 }

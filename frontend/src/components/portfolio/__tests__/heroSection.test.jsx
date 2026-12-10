@@ -1,70 +1,97 @@
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 
 afterEach(cleanup);
 
-// Mock HeroScene — WebGL cannot run in jsdom
-vi.mock('../HeroScene', () => ({ default: () => <canvas data-testid="hero-canvas" /> }));
-
 import HeroSection from '../HeroSection';
+import { NotebookProvider } from '../NotebookContext';
 
 const mockProfile = {
-  name: 'Gaurav K',
-  headline: 'Full-stack developer & ML engineer',
-  bio: 'I build things that matter.',
-  skills: ['React', 'Python', 'Three.js', 'Node.js', 'TypeScript', 'FastAPI'],
+  name: 'Gaurav Jha',
+  headline: 'Aspiring Data Analyst / Data Scientist',
+  summary: 'Data Science student at IIT Madras building ML and web apps. Seeking a data science role.',
+  education: [
+    {
+      institution: 'Indian Institute of Technology Madras',
+      degree: 'BS in Data Science and Applications',
+      period: '2023 - Present',
+      cgpa: 7.5,
+    },
+  ],
+  skills: {
+    data_science_ml: ['PyTorch', 'TensorFlow', 'Scikit-learn'],
+    languages: ['Python', 'SQL'],
+  },
   projects: [
-    { name: 'Chat Portfolio', tech_stack: ['React', 'FastAPI'], description: 'AI portfolio chat' },
-    { name: 'Nebula Sim',     tech_stack: ['WebGL', 'GLSL'],    description: 'GPU particle sim' },
-    { name: 'DataFlow',       tech_stack: ['Python', 'Pandas'], description: 'ETL pipeline' },
-    { name: 'QuantBot',       tech_stack: ['Python', 'RL'],     description: 'Algo trading' },
+    { name: 'Quizmaster App', tech: ['Flask', 'Redis'], description: 'Exam prep platform' },
+    { name: 'IITM BS Hub', tech: ['React 19', 'Vite'], description: 'Resource hub' },
+    { name: 'Smart MCQ Solver', tech: ['Python', 'PyTorch', 'Transformers'], description: 'Kaggle NLP project' },
+  ],
+  certifications: [
+    { title: 'Cloud Computing', issuer: 'NPTEL', grade: 'Elite + Silver', issued: '2026' },
   ],
   links: {
-    github: 'https://github.com/gaurav',
-    linkedin: 'https://linkedin.com/in/gaurav',
-    email: 'gaurav@example.com',
+    github: 'https://github.com/23f2001548',
+    kaggle: 'https://kaggle.com/gauravjhaiitm',
+    linkedin: 'https://linkedin.com/in/gauravjhaiitm',
+    email: '23f2001548@ds.study.iitm.ac.in',
   },
-  location: 'Chennai, India',
+  location: 'India',
 };
 
-const mouse = { current: { x: 0, y: 0 } };
-
-describe('HeroSection', () => {
-  it('renders the GK brand initials', () => {
-    render(<HeroSection profile={mockProfile} onChat={() => {}} mouse={mouse} />);
-    expect(screen.getByText('GK')).toBeTruthy();
+describe('HeroSection (ML Notebook)', () => {
+  it('renders candidate name and notebook cell header', () => {
+    render(
+      <NotebookProvider>
+        <HeroSection profile={mockProfile} onChat={() => {}} />
+      </NotebookProvider>
+    );
+    expect(screen.getByRole('heading', { level: 1, name: 'Gaurav Jha' })).toBeTruthy();
+    expect(screen.getByText('01_candidate_profile.py')).toBeTruthy();
   });
 
-  it('renders project count in counter element', () => {
-    render(<HeroSection profile={mockProfile} onChat={() => {}} mouse={mouse} />);
-    const counter = document.querySelector('.axon-counter');
-    expect(counter).not.toBeNull();
-    expect(counter.textContent.trim()).toBe('04');
+  it('renders real metrics derived from profile', () => {
+    render(
+      <NotebookProvider>
+        <HeroSection profile={mockProfile} onChat={() => {}} />
+      </NotebookProvider>
+    );
+    expect(screen.getByText('7.5')).toBeTruthy();
+    expect(screen.getByText('0.75644')).toBeTruthy();
+    expect(screen.getByText('03')).toBeTruthy();
   });
 
-  it('renders first four project card names', () => {
-    render(<HeroSection profile={mockProfile} onChat={() => {}} mouse={mouse} />);
-    expect(screen.getAllByText('Chat Portfolio').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Nebula Sim').length).toBeGreaterThan(0);
-  });
-
-  it('renders [info] heading and bio text', () => {
-    render(<HeroSection profile={mockProfile} onChat={() => {}} mouse={mouse} />);
-    expect(screen.getByText('[info]')).toBeTruthy();
-    expect(screen.getByText('I build things that matter.')).toBeTruthy();
-  });
-
-  it('renders [connect] with github link', () => {
-    render(<HeroSection profile={mockProfile} onChat={() => {}} mouse={mouse} />);
-    expect(screen.getByText('[connect]')).toBeTruthy();
+  it('renders GitHub and Kaggle links from profile', () => {
+    render(
+      <NotebookProvider>
+        <HeroSection profile={mockProfile} onChat={() => {}} />
+      </NotebookProvider>
+    );
     const ghLink = screen.getByRole('link', { name: /github/i });
-    expect(ghLink.getAttribute('href')).toBe('https://github.com/gaurav');
+    expect(ghLink.getAttribute('href')).toBe('https://github.com/23f2001548');
+    const kgLink = screen.getByRole('link', { name: /kaggle/i });
+    expect(kgLink.getAttribute('href')).toBe('https://kaggle.com/gauravjhaiitm');
   });
 
-  it('renders "Chat with AI" button in connect section', () => {
-    render(<HeroSection profile={mockProfile} onChat={() => {}} mouse={mouse} />);
-    const btns = screen.getAllByRole('button');
-    const chatBtn = btns.find(b => /chat with ai/i.test(b.textContent));
-    expect(chatBtn).toBeTruthy();
+  it('invokes onChat when "Ask Gaurav\'s AI" is clicked', () => {
+    const onChat = vi.fn();
+    render(
+      <NotebookProvider>
+        <HeroSection profile={mockProfile} onChat={onChat} />
+      </NotebookProvider>
+    );
+    fireEvent.click(screen.getByRole('button', { name: /ask gaurav's ai/i }));
+    expect(onChat).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows inspecting neural pipeline layers interactively', () => {
+    render(
+      <NotebookProvider>
+        <HeroSection profile={mockProfile} onChat={() => {}} />
+      </NotebookProvider>
+    );
+    expect(screen.getByText('[B, 512, 768]')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Classifier' }));
+    expect(screen.getByText('[B, 4]')).toBeTruthy();
   });
 });

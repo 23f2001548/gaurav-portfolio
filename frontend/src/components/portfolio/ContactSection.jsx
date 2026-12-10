@@ -1,71 +1,62 @@
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-gsap.registerPlugin(ScrollTrigger);
+import NotebookCell from "./NotebookCell";
 
-export default function ContactSection({ links, onChat }) {
-  const cmdRef   = useRef(null);
-  const titleRef = useRef(null);
-  const rowRef   = useRef(null);
-
-  useEffect(() => {
-    ScrollTrigger.create({
-      trigger: titleRef.current,
-      start: "top 82%",
-      onEnter: () => {
-        gsap.to(cmdRef.current,   { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
-        gsap.to(titleRef.current, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", delay: 0.1 });
-        gsap.to(rowRef.current,   { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", delay: 0.4 });
-      },
-      once: true,
-    });
-  }, []);
-
+export default function ContactSection({ links = {}, onChat }) {
   return (
-    <section id="contact">
-      <div className="pf-contact-wrap">
-        <div className="pf-section-cmd" ref={cmdRef} style={{ marginBottom: 24 }}>
-          <span className="t-user">gaurav</span>
-          <span className="t-at">@</span>
-          <span className="t-host">iitm</span>
-          <span className="t-sep">:</span>
-          <span className="t-path">~</span>
-          <span className="t-dollar"> $ </span>
-          <span className="t-cmd">echo "Let's connect"</span>
-        </div>
-        <h2 className="pf-contact-title" ref={titleRef}>
-          <span style={{ color: "var(--t-comment)", fontWeight: 400 }}>// </span>connect
-        </h2>
-        <div
-          ref={rowRef}
-          className="pf-contact-row"
-          style={{ opacity: 0, transform: "translateY(20px)" }}
-        >
-          <p className="pf-contact-sub">
-            Open to data analyst and data science roles. Happy to chat about projects,
-            opportunities, or just say hello.
-          </p>
-          <div className="pf-contact-links">
-            <button className="pf-contact-link primary" onClick={onChat}>
-              Chat with AI
+    <section id="contact" className="nb-section nb-section--contact">
+      <NotebookCell
+        id="06-contact"
+        initialCount={6}
+        initialDurationMs={9}
+        filename="06_inference_endpoint.py"
+        badge="status: available"
+        codeLines={[
+          `recruiter_agent.serve(candidate="Gaurav Jha", role_fit=["Data Science", "ML", "Data Analyst"])`,
+        ]}
+        rawData={links}
+      >
+        <div className="nb-contact-panel">
+          <div className="nb-contact-copy">
+            <h2 className="nb-contact-heading">
+              Verify role fit or start a conversation.
+            </h2>
+            <p className="nb-contact-sub">
+              Open to Data Analyst, Data Science, and Machine Learning roles. Use the AI
+              assistant to match a job description against Gaurav&apos;s verified projects and
+              skills, or reach out directly.
+            </p>
+          </div>
+
+          <div className="nb-contact-actions">
+            <button type="button" className="nb-cta-primary" onClick={onChat}>
+              Ask Gaurav&apos;s AI
             </button>
-            <a href={`mailto:${links.email}`} className="pf-contact-link">
-              Email
-            </a>
-            <a href={links.linkedin} target="_blank" rel="noreferrer" className="pf-contact-link">
-              LinkedIn ↗
-            </a>
-            <a href={links.github} target="_blank" rel="noreferrer" className="pf-contact-link">
-              GitHub ↗
-            </a>
+            {links.email && (
+              <a href={`mailto:${links.email}`} className="nb-cta-secondary">
+                Email
+              </a>
+            )}
+            {links.linkedin && (
+              <a href={links.linkedin} target="_blank" rel="noreferrer" className="nb-cta-link">
+                LinkedIn ↗
+              </a>
+            )}
+            {links.github && (
+              <a href={links.github} target="_blank" rel="noreferrer" className="nb-cta-link">
+                GitHub ↗
+              </a>
+            )}
+            {links.kaggle && (
+              <a href={links.kaggle} target="_blank" rel="noreferrer" className="nb-cta-link">
+                Kaggle ↗
+              </a>
+            )}
           </div>
         </div>
-      </div>
-      <footer className="pf-footer">
-        <span>
-          <span className="t-comment"># </span>© 2026 Gaurav Jha
-        </span>
-        <span className="t-comment">React + FastAPI + GSAP</span>
+      </NotebookCell>
+
+      <footer className="pf-footer nb-footer">
+        <span>© 2026 Gaurav Jha · IIT Madras BS Data Science</span>
+        <span className="nb-footer-stack">React · FastAPI · Interactive ML Notebook</span>
       </footer>
     </section>
   );
