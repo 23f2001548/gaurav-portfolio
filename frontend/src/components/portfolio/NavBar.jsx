@@ -61,9 +61,8 @@ export default function NavBar({ onChat }) {
         </a>
         <span className={`nb-kernel-pill${isBusy ? " is-busy" : ""}`} role="status" aria-live="polite">
           <span className="nb-kernel-dot" aria-hidden="true" />
-          <span className="nb-kernel-label">Python 3.12 · PyTorch</span>
           <span className="nb-kernel-state">
-            {isBusy ? "Busy" : `Ready (${executedCount}/${totalCells})`}
+            {isBusy ? "Running..." : `${executedCount}/${totalCells} open`}
           </span>
         </span>
       </div>

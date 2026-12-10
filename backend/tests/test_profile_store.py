@@ -11,7 +11,8 @@ PROFILE_PATH = Path(__file__).resolve().parents[1] / "data" / "profile.json"
 def test_loads_real_profile():
     c = load_profile(PROFILE_PATH)
     assert c.name == "Gaurav Jha"
-    assert c.education[0].cgpa == 7.5
+    assert c.education[0].cgpa is None
+    assert "CGPA" in c.not_provided
     assert c.experience == []
     assert "work experience" in c.not_provided
 

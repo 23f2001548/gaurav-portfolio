@@ -1,6 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import Lenis from "@studio-freight/lenis";
-import { gsap } from "gsap";
+import { useCallback, useEffect, useState } from "react";
 import { getProfile } from "./api";
 
 import { NotebookProvider } from "./components/portfolio/NotebookContext";
@@ -20,56 +18,35 @@ import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/portfolio.css";
 
+function sanitizeProfile(data) {
+  if (!data) return data;
+  const education = Array.isArray(data.education)
+    ? data.education.map(({ cgpa: _cgpa, ...rest }) => rest)
+    : [];
+  const notProvided = Array.isArray(data.not_provided)
+    ? Array.from(new Set(["CGPA", ...data.not_provided]))
+    : ["CGPA"];
+  return { ...data, education, not_provided: notProvided };
+}
+
 export default function App() {
   const [profile, setProfile] = useState(null);
-  const [loadState, setLoadState] = useState("loading"); // loading | waking | error | ready
+  const [loadState, setLoadState] = useState("loading");
   const [attempt, setAttempt] = useState(0);
   const [chatOpen, setChatOpen] = useState(false);
   const [introDone, setIntroDone] = useState(false);
-  const mouse = useRef({ x: 0, y: 0 });
-  const lenisRef = useRef(null);
 
-  useEffect(() => {
-    const reduced =
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced || typeof ResizeObserver === "undefined") return undefined;
-
-    const lenis = new Lenis({ lerp: 0.08, smooth: true });
-    lenisRef.current = lenis;
-    let rafId;
-    const raf = (time) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
-
-    const onTick = (time) => lenis.raf(time * 1000);
-    gsap.ticker.add(onTick);
-
-    return () => {
-      lenisRef.current = null;
-      cancelAnimationFrame(rafId);
-      gsap.ticker.remove(onTick);
-      lenis.destroy();
-    };
-  }, []);
-
-  // Lock background page & Lenis smooth scroll while chat modal is open
+  // Lock background page scroll while chat modal is open
   useEffect(() => {
     if (typeof document === "undefined") return undefined;
     if (chatOpen) {
-      lenisRef.current?.stop();
       document.documentElement.classList.add("nb-modal-open");
       document.body.style.overflow = "hidden";
     } else {
-      lenisRef.current?.start();
       document.documentElement.classList.remove("nb-modal-open");
       document.body.style.overflow = "";
     }
     return () => {
-      lenisRef.current?.start();
       document.documentElement.classList.remove("nb-modal-open");
       document.body.style.overflow = "";
     };
@@ -87,7 +64,7 @@ export default function App() {
         const data = await getProfile();
         if (!active) return;
         clearTimeout(wakeTimer);
-        setProfile(data);
+        setProfile(sanitizeProfile(data));
         setLoadState("ready");
       } catch {
         if (!active) return;
@@ -124,7 +101,7 @@ export default function App() {
                 ? "Could not reach the portfolio backend."
                 : loadState === "waking"
                   ? "Waking server up (Render free tier cold start takes ~45s)..."
-                  : "Initializing ML notebook kernel..."}
+                  : "Loading portfolio..."}
             </span>
           </div>
           {loadState === "error" && (
@@ -152,7 +129,7 @@ export default function App() {
       <div className="nb-workspace">
         <NotebookOutline />
         <main id="main-content" className="nb-notebook">
-          <HeroSection profile={profile} onChat={openChat} mouse={mouse} />
+          <HeroSection profile={profile} onChat={openChat} />
           <AboutSection profile={profile} />
           <ProjectsSection projects={profile.projects ?? []} />
           <SkillsSection skills={profile.skills ?? {}} />

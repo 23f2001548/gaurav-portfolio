@@ -8,7 +8,7 @@
       "institution": "Indian Institute of Technology Madras",
       "degree": "BS in Data Science and Applications",
       "period": "2023 - Present",
-      "cgpa": 7.5,
+      "cgpa": null,
       "coursework": ["Machine Learning", "Deep Learning", "Databases and SQL", "Application Development", "Python Programming", "Mathematics for Data Science", "Statistics for Data Science", "Data Structures and Algorithms"]
     }
   ],
@@ -38,7 +38,7 @@
         "Deployed a React app that gathers portals, notes and study resources for IITM BS students.",
         "Built Grade Predictor and CGPA Calculator tools with dark-mode support."
       ],
-      "links": { "github": "https://github.com/23f2001548/iitmbshub", "live": "https://sanskari.vercel.app" }
+      "links": { "github": "https://github.com/23f2001548/iitmbshub", "live": "https://iitm-bs-hub.vercel.app" }
     },
     {
       "name": "Smart MCQ Solver",
@@ -70,5 +70,5 @@
     "leetcode": "https://leetcode.com/u/chves5kbov/",
     "geeksforgeeks": "https://www.geeksforgeeks.org/profile/23f2000cvd"
   },
-  "not_provided": ["work experience", "internships", "expected salary", "notice period", "phone number", "resume PDF link"]
+  "not_provided": ["CGPA", "work experience", "internships", "expected salary", "notice period", "phone number", "resume PDF link"]
 }

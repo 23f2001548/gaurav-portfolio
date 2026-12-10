@@ -6,19 +6,14 @@ export default function ContactSection({ links = {}, onChat }) {
       <NotebookCell
         id="06-contact"
         initialCount={6}
-        initialDurationMs={9}
         filename="06_inference_endpoint.py"
-        badge="status: available"
-        codeLines={[
-          `recruiter_agent.serve(candidate="Gaurav Jha", role_fit=["Data Science", "ML", "Data Analyst"])`,
-        ]}
         rawData={links}
       >
         <div className="nb-contact-panel">
           <div className="nb-contact-copy">
-            <h2 className="nb-contact-heading">
+            <h3 className="nb-contact-heading">
               Verify role fit or start a conversation.
-            </h2>
+            </h3>
             <p className="nb-contact-sub">
               Open to Data Analyst, Data Science, and Machine Learning roles. Use the AI
               assistant to match a job description against Gaurav&apos;s verified projects and
@@ -56,7 +51,7 @@ export default function ContactSection({ links = {}, onChat }) {
 
       <footer className="pf-footer nb-footer">
         <span>© 2026 Gaurav Jha · IIT Madras BS Data Science</span>
-        <span className="nb-footer-stack">React · FastAPI · Interactive ML Notebook</span>
+        <span className="nb-footer-stack">React · FastAPI</span>
       </footer>
     </section>
   );

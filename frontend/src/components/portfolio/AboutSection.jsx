@@ -13,7 +13,6 @@ const LINKS = [
 export default function AboutSection({ profile }) {
   const summary = profile.summary ?? "";
   const [lead, rest] = splitFirstSentence(summary);
-
   const links = profile.links ?? {};
 
   return (
@@ -21,19 +20,12 @@ export default function AboutSection({ profile }) {
       <NotebookCell
         id="02-about"
         initialCount={2}
-        initialDurationMs={14}
         filename="02_research_summary.md"
         cellType="markdown"
-        badge="markdown · summary"
-        codeLines={[
-          `# Research & Engineering Summary`,
-          `> ${profile.headline ?? "Data Science & ML"} · ${profile.location ?? "India"}`,
-        ]}
         rawData={{ summary, location: profile.location, links }}
       >
         <div className="nb-about-grid">
           <div className="nb-about-prose">
-            <h2 className="nb-section-heading">Background &amp; engineering focus</h2>
             <p className="nb-about-lead">{lead}</p>
             {rest && <p className="nb-about-body">{rest}</p>}
           </div>
@@ -41,7 +33,7 @@ export default function AboutSection({ profile }) {
           <div className="nb-endpoints">
             <div className="nb-endpoints-head">
               <span>Verified profiles</span>
-              <span className="nb-endpoints-count">{Object.keys(links).length} endpoints</span>
+              <span className="nb-endpoints-count">{Object.keys(links).length} links</span>
             </div>
             <div className="nb-endpoints-list">
               {LINKS.filter(({ key }) => Boolean(links[key])).map(({ key, label, tag, isEmail }) => {

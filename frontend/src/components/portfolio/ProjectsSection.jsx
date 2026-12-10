@@ -15,16 +15,16 @@ function hasModelBenchmark(project) {
   return (project.highlights ?? []).some((h) => /deberta|bilstm|tf-idf|0\.75644/i.test(h));
 }
 
-function ProjectRunCard({ project, index }) {
+function ProjectRunRow({ project }) {
   const domain = inferDomain(project);
   const benchmarked = hasModelBenchmark(project);
   const links = project.links ?? {};
 
   return (
-    <article className="nb-exp-card">
+    <article className="nb-exp-row">
       <div className="nb-exp-header">
-        <div className="nb-exp-id-wrap">
-          <span className="nb-exp-id">EXP-{String(index + 1).padStart(2, "0")}</span>
+        <div className="nb-exp-title-group">
+          <h3 className="nb-exp-title">{project.name}</h3>
           <span className="nb-exp-domain">{domain}</span>
         </div>
         {benchmarked && (
@@ -32,26 +32,17 @@ function ProjectRunCard({ project, index }) {
         )}
       </div>
 
-      <h3 className="nb-exp-title">{project.name}</h3>
       <p className="nb-exp-desc">{project.description}</p>
 
       {benchmarked && (
-        <div className="nb-benchmark-strip" aria-label="Model comparison pipeline">
-          <span className="nb-bench-step">
-            <span className="nb-bench-stage">Baseline</span>
-            <span className="nb-bench-name">TF-IDF + LogReg</span>
-          </span>
-          <span className="nb-bench-sep" aria-hidden="true">›</span>
-          <span className="nb-bench-step">
-            <span className="nb-bench-stage">Sequence</span>
-            <span className="nb-bench-name">BiLSTM (scratch)</span>
-          </span>
-          <span className="nb-bench-sep" aria-hidden="true">›</span>
-          <span className="nb-bench-step nb-bench-step--best">
-            <span className="nb-bench-stage">Best · 0.75644</span>
-            <span className="nb-bench-name">DeBERTa-v3-base</span>
-          </span>
-        </div>
+        <p className="nb-benchmark-line" aria-label="Model comparison pipeline">
+          <span className="nb-bench-label">Models compared:</span>{" "}
+          <span>TF-IDF + LogReg</span>
+          <span className="nb-bench-sep" aria-hidden="true"> › </span>
+          <span>BiLSTM (from scratch)</span>
+          <span className="nb-bench-sep" aria-hidden="true"> › </span>
+          <strong className="nb-bench-best">DeBERTa-v3-base (0.75644)</strong>
+        </p>
       )}
 
       {project.highlights?.length > 0 && (
@@ -99,25 +90,12 @@ export default function ProjectsSection({ projects = [] }) {
       <NotebookCell
         id="03-projects"
         initialCount={3}
-        initialDurationMs={128}
         filename="03_model_experiments.py"
-        badge={`${projects.length} experiments · verified`}
-        codeLines={[
-          `experiments = registry.list(ordered=True)`,
-          `for exp in experiments: exp.log_metrics_and_artifacts()`,
-        ]}
         rawData={projects}
       >
-        <div className="nb-section-header">
-          <h2 className="nb-section-heading">Experiments &amp; deployed systems</h2>
-          <p className="nb-section-sub">
-            Model comparisons, competition pipelines, and production web applications.
-          </p>
-        </div>
-
-        <div className="nb-exp-grid">
-          {projects.map((p, i) => (
-            <ProjectRunCard key={p.name} project={p} index={i} />
+        <div className="nb-exp-list">
+          {projects.map((p) => (
+            <ProjectRunRow key={p.name} project={p} />
           ))}
         </div>
       </NotebookCell>

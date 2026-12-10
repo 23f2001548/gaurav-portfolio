@@ -15,7 +15,6 @@ const mockProfile = {
       institution: 'Indian Institute of Technology Madras',
       degree: 'BS in Data Science and Applications',
       period: '2023 - Present',
-      cgpa: 7.5,
     },
   ],
   skills: {
@@ -25,7 +24,12 @@ const mockProfile = {
   projects: [
     { name: 'Quizmaster App', tech: ['Flask', 'Redis'], description: 'Exam prep platform' },
     { name: 'IITM BS Hub', tech: ['React 19', 'Vite'], description: 'Resource hub' },
-    { name: 'Smart MCQ Solver', tech: ['Python', 'PyTorch', 'Transformers'], description: 'Kaggle NLP project' },
+    {
+      name: 'Smart MCQ Solver',
+      tech: ['Python', 'PyTorch', 'Transformers'],
+      description: 'Kaggle NLP project',
+      highlights: ['Best Kaggle score of 0.75644 with DeBERTa.'],
+    },
   ],
   certifications: [
     { title: 'Cloud Computing', issuer: 'NPTEL', grade: 'Elite + Silver', issued: '2026' },
@@ -40,25 +44,32 @@ const mockProfile = {
 };
 
 describe('HeroSection (ML Notebook)', () => {
-  it('renders candidate name and notebook cell header', () => {
+  it('renders candidate name, notebook cell header, and never shows CGPA', () => {
+    const withCgpa = {
+      ...mockProfile,
+      education: [{ ...mockProfile.education[0], cgpa: 7.5 }],
+    };
     render(
       <NotebookProvider>
-        <HeroSection profile={mockProfile} onChat={() => {}} />
+        <HeroSection profile={withCgpa} onChat={() => {}} />
       </NotebookProvider>
     );
     expect(screen.getByRole('heading', { level: 1, name: 'Gaurav Jha' })).toBeTruthy();
     expect(screen.getByText('01_candidate_profile.py')).toBeTruthy();
+    expect(screen.queryByText(/7\.5/)).toBeNull();
+    expect(screen.queryByText(/cgpa/i)).toBeNull();
   });
 
-  it('renders real metrics derived from profile', () => {
+  it('renders real metrics and stack distribution from profile', () => {
     render(
       <NotebookProvider>
         <HeroSection profile={mockProfile} onChat={() => {}} />
       </NotebookProvider>
     );
-    expect(screen.getByText('7.5')).toBeTruthy();
     expect(screen.getByText('0.75644')).toBeTruthy();
     expect(screen.getByText('03')).toBeTruthy();
+    expect(screen.getByText('05')).toBeTruthy();
+    expect(screen.getByText('5 verified tools')).toBeTruthy();
   });
 
   it('renders GitHub and Kaggle links from profile', () => {
@@ -82,16 +93,5 @@ describe('HeroSection (ML Notebook)', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /ask gaurav's ai/i }));
     expect(onChat).toHaveBeenCalledTimes(1);
-  });
-
-  it('allows inspecting neural pipeline layers interactively', () => {
-    render(
-      <NotebookProvider>
-        <HeroSection profile={mockProfile} onChat={() => {}} />
-      </NotebookProvider>
-    );
-    expect(screen.getByText('[B, 512, 768]')).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'Classifier' }));
-    expect(screen.getByText('[B, 4]')).toBeTruthy();
   });
 });

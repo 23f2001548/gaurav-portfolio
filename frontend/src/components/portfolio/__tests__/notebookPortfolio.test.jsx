@@ -151,7 +151,7 @@ describe('Kaggle Outline & Portfolio notebook sections', () => {
     );
 
     expect(screen.getByText('1/6 run')).toBeTruthy();
-    expect(screen.queryByText('Background & engineering focus')).toBeNull();
+    expect(screen.queryByText(/Data Science student at IIT Madras\./i)).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /ask ai/i }));
     expect(onChat).toHaveBeenCalledTimes(1);
@@ -161,13 +161,13 @@ describe('Kaggle Outline & Portfolio notebook sections', () => {
       vi.advanceTimersByTime(1600);
     });
 
-    expect(screen.getByText('Ready (6/6)')).toBeTruthy();
+    expect(screen.getByText('6/6 open')).toBeTruthy();
     expect(screen.getByText('6/6 run')).toBeTruthy();
-    expect(screen.getByText('Background & engineering focus')).toBeTruthy();
+    expect(screen.getByText(/Data Science student at IIT Madras\./i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /reset/i }));
     expect(screen.getByText('1/6 run')).toBeTruthy();
-    expect(screen.queryByText('Background & engineering focus')).toBeNull();
+    expect(screen.queryByText(/Data Science student at IIT Madras\./i)).toBeNull();
   });
 
   it('ProjectsSection shows visible highlights and DeBERTa model comparison strip once run', () => {
@@ -184,7 +184,7 @@ describe('Kaggle Outline & Portfolio notebook sections', () => {
     });
 
     expect(screen.getByText('Smart MCQ Solver')).toBeTruthy();
-    expect(screen.getByText('DeBERTa-v3-base')).toBeTruthy();
+    expect(screen.getByText('DeBERTa-v3-base (0.75644)')).toBeTruthy();
     expect(screen.getByText('Kaggle 0.75644')).toBeTruthy();
     expect(screen.getByText(/Built role-based dashboards/i)).toBeTruthy();
     expect(screen.getByRole('link', { name: /model weights/i }).getAttribute('href')).toBe(
@@ -214,6 +214,8 @@ describe('Kaggle Outline & Portfolio notebook sections', () => {
 
     expect(screen.getByText('BS in Data Science and Applications')).toBeTruthy();
     expect(screen.getByText('Elite + Silver')).toBeTruthy();
+    expect(screen.queryByText(/7\.5/)).toBeNull();
+    expect(screen.queryByText(/cgpa/i)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /ask gaurav's ai/i }));
     expect(onChat).toHaveBeenCalledTimes(1);
   });
