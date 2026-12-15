@@ -41,6 +41,113 @@
   --verify:            var(--nb-emerald);
 }
 
+/* ─── Light mode: Research Notebook Day ──────────────────────────────────────
+   Clean lab notebook: white surfaces, cool-gray page, legible navy text.
+   Ember + Cyan stay as-is in concept but shift for legibility on light.
+   ────────────────────────────────────────────────────────────────────────── */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --nb-bg:             #eef1f5;
+  --nb-surface:        #ffffff;
+  --nb-surface-raised: #f3f5f8;
+  --nb-code-bg:        #f0f4f8;
+  --nb-border:         rgba(0, 0, 0, 0.09);
+  --nb-border-strong:  rgba(0, 0, 0, 0.17);
+  --nb-highlight:      rgba(255, 255, 255, 0.85);
+
+  --nb-text:           #1a2436;
+  --nb-text-muted:     #4a6080;
+  --nb-text-dim:       #7c92a8;
+
+  --nb-ember:          #d94f28;
+  --nb-ember-soft:     rgba(217, 79, 40, 0.09);
+  --nb-ember-border:   rgba(217, 79, 40, 0.3);
+
+  --nb-cyan:           #0570a8;
+  --nb-cyan-soft:      rgba(5, 112, 168, 0.09);
+  --nb-cyan-border:    rgba(5, 112, 168, 0.3);
+
+  --nb-emerald:        #1a7a56;
+  --nb-emerald-soft:   rgba(26, 122, 86, 0.09);
+  --nb-emerald-border: rgba(26, 122, 86, 0.3);
+
+  --ink:               var(--nb-bg);
+  --ink-raised:        var(--nb-surface);
+  --paper:             var(--nb-text);
+  --haze:              var(--nb-text-muted);
+  --line:              var(--nb-border);
+  --focus:             var(--nb-cyan);
+  --verify:            var(--nb-emerald);
+}
+
+/* Light-mode: toolbar background (hardcoded rgba in dark) */
+[data-theme="light"] .nb-toolbar {
+  background: rgba(238, 241, 245, 0.92);
+  border-bottom-color: rgba(0, 0, 0, 0.1);
+}
+[data-theme="light"] .nb-toolbar.is-scrolled {
+  background: rgba(238, 241, 245, 0.97);
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
+}
+[data-theme="light"] .nb-mobile-drawer {
+  background: rgba(238, 241, 245, 0.99);
+}
+
+/* Light-mode: code block text (hardcoded #b7c4d9 in dark) */
+[data-theme="light"] .nb-code-block {
+  color: #2a3f5a;
+}
+
+/* Light-mode: hero name (hardcoded #f8fafc) */
+[data-theme="light"] .nb-hero-name {
+  color: var(--nb-text);
+}
+
+/* Light-mode: unexecuted bar overlay (hardcoded dark rgba) */
+[data-theme="light"] .nb-unexecuted-bar {
+  background: rgba(238, 241, 245, 0.9);
+}
+
+/* Light-mode: run button icon color (soft ember tint #ffb09c invisible on light) */
+[data-theme="light"] .nb-btn-run {
+  color: var(--nb-ember);
+}
+
+/* Light-mode: chat suggestion chips */
+[data-theme="light"] .pf-modal-body .chip {
+  color: var(--nb-text-muted);
+}
+[data-theme="light"] .pf-modal-body .chip:hover {
+  color: var(--nb-text);
+}
+
+/* Light-mode: user bubbles */
+[data-theme="light"] .pf-modal-body .bubble--user {
+  color: var(--nb-text);
+}
+
+/* Light-mode: markdown heading in chat */
+[data-theme="light"] .pf-modal-body .md h3,
+[data-theme="light"] .pf-modal-body .md h4 {
+  color: var(--nb-text);
+}
+
+/* Light-mode: inline code in chat */
+[data-theme="light"] .pf-modal-body .md code {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* Light-mode: chat clear button hover */
+[data-theme="light"] .pf-modal-body .chat__clear:hover {
+  color: var(--nb-ember);
+}
+
+/* Light-mode: grain overlay — reduce to near-zero on light (less needed) */
+[data-theme="light"] body::after {
+  opacity: 0.012 !important;
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 86px;
@@ -377,6 +484,27 @@ body::after {
   border-color: var(--nb-cyan-border);
   background: var(--nb-cyan-soft);
 }
+.nb-mobile-theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  margin-top: 8px;
+  border-radius: 7px;
+  border: 1px solid var(--nb-border-strong);
+  background: transparent;
+  color: var(--nb-text-muted);
+  font-family: var(--nb-font-ui);
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.nb-mobile-theme-toggle:hover {
+  color: var(--nb-text);
+  border-color: var(--nb-cyan-border);
+  background: var(--nb-cyan-soft);
+}
 .nb-toolbar-runall {
   display: inline-flex;
   align-items: center;
@@ -423,6 +551,26 @@ body::after {
 }
 .nb-toolbar-cta:active {
   transform: scale(0.98);
+}
+
+.nb-theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--nb-border-strong);
+  background: transparent;
+  color: var(--nb-text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.nb-theme-toggle:hover {
+  color: var(--nb-text);
+  border-color: var(--nb-cyan-border);
+  background: var(--nb-cyan-soft);
 }
 
 /* ─── Notebook Workspace, Kaggle Outline & Cell Anatomy ──────────────────── */

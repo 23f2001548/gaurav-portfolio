@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { getProfile } from "./api";
+import useTheme from "./hooks/useTheme";
 
 import { NotebookProvider } from "./components/portfolio/NotebookContext";
 import NotebookOutline from "./components/portfolio/NotebookOutline";
@@ -88,6 +89,7 @@ export default function App() {
     };
   }, [attempt]);
 
+  const [theme, toggleTheme] = useTheme();
   const openChat = useCallback(() => setChatOpen(true), []);
 
   if (!profile) {
@@ -125,7 +127,7 @@ export default function App() {
       </a>
       <CustomCursor />
       {!introDone && <Intro onDone={() => setIntroDone(true)} />}
-      <NavBar onChat={openChat} />
+      <NavBar onChat={openChat} theme={theme} onToggleTheme={toggleTheme} />
       <div className="nb-workspace">
         <NotebookOutline />
         <main id="main-content" className="nb-notebook">
