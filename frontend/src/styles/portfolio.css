@@ -143,9 +143,60 @@
   color: var(--nb-ember);
 }
 
-/* Light-mode: grain overlay — reduce to near-zero on light (less needed) */
+/* Light-mode: outline sidebar hover (rgba(226,232,240,0.05) is invisible on white) */
+[data-theme="light"] .nb-outline-item:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+/* Light-mode: outline "Run All" button color (#ffb09c invisible on light) */
+[data-theme="light"] .nb-outline-runall {
+  color: var(--nb-ember);
+}
+
+/* Light-mode: nav link hover background */
+[data-theme="light"] .nb-nav-links a:hover,
+[data-theme="light"] .nb-nav-links a.is-active {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* Light-mode: cell badge (invisible 4% white tint on white) */
+[data-theme="light"] .nb-cell-badge {
+  background: rgba(0, 0, 0, 0.04);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+/* Light-mode: "Run Cell" button in unexecuted bar (#ffb8a6 invisible on light) */
+[data-theme="light"] .nb-unexecuted-run {
+  color: var(--nb-ember);
+}
+
+/* Light-mode: tech chips / skill tags / course chips (#b7c4d9 invisible on light) */
+[data-theme="light"] .nb-tech-chip,
+[data-theme="light"] .nb-skill-tag,
+[data-theme="light"] .nb-course-chip {
+  color: var(--nb-text-muted);
+}
+
+/* Light-mode: modal header close/expand hover (white alpha on white = invisible) */
+[data-theme="light"] .pf-modal-expand:hover,
+[data-theme="light"] .pf-modal-close:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* Light-mode: grain overlay — reduce to near-zero (grain reads better on dark) */
 [data-theme="light"] body::after {
-  opacity: 0.012 !important;
+  opacity: 0.009 !important;
+}
+
+/* Smooth theme transition on key structural elements */
+body,
+.nb-toolbar,
+.nb-workspace,
+.nb-cell-main,
+.nb-cell-bar,
+.nb-outline,
+.pf-modal {
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 html {
